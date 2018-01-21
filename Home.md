@@ -13,16 +13,27 @@
  
 # 1.	Dependencies
 •fastqc
+
 •trinity v2.5.1
+
 •BUSCO v3.0.1
+
 •trinotate v3.1.1
+
 •Transdecoder v5.0.2
+
 •BLAST+ >= v2.2.1+
+
 •hmmer >= v3.1b1
+
 •signalP v4
+
 •tmhmm v2
+
 •R: tximport, readr, DESeq2, tidyr, dplyr, magrittr, ggplot2, cowplot, tibble 
+
 for DESeq2 make sure you check the version via sessionInfo() if you are working on different computers
+
 # 2. Quality Control (https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
 The quality scores should stay high along the length of the read since they are relatively short. Many of the metrics will be pretty meaningless for RNAseq data. The overrepresented sequences should be mostly mitochondrial.
 
@@ -51,7 +62,9 @@ Capture some basic statistics about the Trinity assembly:
 % $TRINITY_HOME/util/TrinityStats.pl trinity_out_dir/Trinity.fasta
 
 which should generate data like so. Note your numbers may vary slightly, as the assembly results are not deterministic.
+
 The total number of reconstructed transcripts should match up identically to what we counted earlier with our simple 'grep | wc' command. The total number of 'genes' is also reported - and simply involves counting up the number of unique transcript identifier prefixes (without the _i isoform numbers). When the 'gene' and 'transcript' identifiers differ, it's due to transcripts being reported as alternative isoforms for the same gene. In our tiny example data set, we reconstruct only a small number of alternative isoforms, and note that alternative splicing in this yeast species may be fairly rare. Tackling an insect or mammal transcriptome would be expected to yield many alternative isoforms.
+
 You'll also see 'Contig N50' values reported. The 'N50 statistic indicates that at least half of the assembled bases are in contigs of at least that contig length'.
 
 Most of this is not quantitatively useful, and the values are only reported for historical reasons - it's simply what everyone used to do in the early days of transcriptome assembly. The N50 statistic in RNA-Seq assembly can be easily biased in the following ways:
@@ -78,83 +91,127 @@ Generally, in a high quality assembly, you would expect to see at least ~70% ali
 
 It's not particularly meaningful but will give an indication as to whether the two assemblies are wildly different in terms of completeness. Of course for an RNAseq assembly we don't necessarily expect all conserved single copy orthologs to be expressed in the sampled tissues/stages but this doesn't stop reviewers from asking for it.
 Retrieve BUSCO:
+
 % git clone https://gitlab.com/ezlab/busco
+
 install BUSCO:
+
 % python setup.py install –user
+
 install dependents: NCBI BLAST+ & HMMER (HMMER v3.1b2)
+
 edit configuration file:
+
 % cp config.ini.default config.ini
+
 run BUSCO
+
 %python /path/to/BUSCO_v1.22/BUSCO_v1.22.py -o busco -in cm_Trinity.fasta -l\ /path/to/BUSCO_v1.22/arthropoda -m tran
 
 # 5. Annotation with Trinotate (http://trinotate.github.io/) 
 ## a. Bioinformatics analyses to gather evidence for potential biological functions
-Identification of likely protein-coding regions in transcripts
+### Identification of likely protein-coding regions in transcripts
 TransDecoder is a tool we built to identify likely coding regions within transcript sequences. It identifies long open reading frames (ORFs) within transcripts and scores them according to their sequence composition. Those ORFs that encode sequences with compositional properties (codon frequencies) consistent with coding transcripts are reported.
+
 Running TransDecoder is a two-step process. First run the TransDecoder step that identifies all long ORFs.
+
 % $TRANSDECODER_HOME/TransDecoder.LongOrfs -t ../trinity_out_dir/Trinity.fasta
+
 Now, run the step that predicts which ORFs are likely to be coding.
+
 % $TRANSDECODER_HOME/TransDecoder.Predict -t ../trinity_out_dir/Trinity.fasta
+
 You'll now find a number of output files containing 'transdecoder' in their name:
+
 %  ls -1 |grep transdecoder
+
 The file we care about the most here is the 'Trinity.fasta.transdecoder.pep' file, which contains the protein sequences corresponding to the predicted coding regions within the transcripts.
+
 Go ahead and take a look at this file:
+
 %   less Trinity.fasta.transdecoder.pep
+
 There are a few items to take notice of in the above peptide file. The header lines includes the protein identifier composed of the original transcripts along with '|m.(number)'. The 'type' attribute indicates whether the protein is 'complete', containing a start and a stop codon; '5prime_partial', meaning it's missing a start codon and presumably part of the N-terminus; '3prime_partial', meaning it's missing the stop codon and presumably part of the C-terminus; or 'internal', meaning it's both 5prime-partial and 3prime-partial. You'll also see an indicator (+) or (-) to indicate which strand the coding region is found on, along with the coordinates of the ORF in that transcript sequence.
+
 This .pep file will be used for various sequence homology and other bioinformatics analyses below.
-Sequence homology searches
+### Sequence homology searches
 Earlier, we ran blastx against our mini SWISSPROT datbase to identify likely full-length transcripts. Let's run blastx again to capture likely homolog information, and we'll lower our E-value threshold to 1e-5 to be less stringent than earlier.
+
 % blastx -db ../data/mini_sprot.pep -query ../trinity_out_dir/Trinity.fasta -num_threads 2 –\ max_target_seqs 1 -outfmt 6 -evalue 1e-5  > swissprot.blastx.outfmt6
 
 Now, let's look for sequence homologies by just searching our predicted protein sequences rather than using the entire transcript as a target:
+
 % blastp -query Trinity.fasta.transdecoder.pep  -db ../data/mini_sprot.pep -num_threads 2 \
 -max_target_seqs 1 -outfmt 6 -evalue 1e-5  > swissprot.blastp.outfmt6
 
 Using our predicted protein sequences, let's also run a HMMER search against the Pfam database, and identify conserved domains that might be indicative or suggestive of function:
-% hmmscan --cpu 2 --domtblout TrinotatePFAM.out  ../data/trinotate_data/Pfam-A.hmm \      Trinity.fasta.transdecoder.pep
+
+% hmmscan --cpu 2 --domtblout TrinotatePFAM.out  ../data/trinotate_data/Pfam-A.hmm \      
+Trinity.fasta.transdecoder.pep
+
 Note, hmmscan might take a few minutes to run.
-Computational prediction of sequence features
+### Computational prediction of sequence features
 The signalP and tmhmm software tools are very useful for predicting signal peptides (secretion signals) and transmembrane domains, respectively.
+
 To predict signal peptides, run signalP like so:
+
 % signalp -f short -n signalp.out Trinity.fasta.transdecoder.pep
+
 Running tmHMM to predict transmembrane regions:
+
 % tmhmm --short < transdecoder.pep > tmhmm.out
 ## b. Preparing and Generating a Trinotate Annotation Report
 Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several hundred MB). Below, we'll populate this database with all of our bioinformatics computes and our expression data.
-Preparing Trinotate (loading the database)
+### Preparing Trinotate (loading the database)
 Copy the provided Trinotate.sqlite boilerplate database into your Trinotate working directory.
+
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
-%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init --\ gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map \
---transcript_fasta ../trinity_out_dir/Trinity.fasta \
---transdecoder_pep Trinity.fasta.transdecoder.pep
+
+%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init -- gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map --transcript_fasta ../trinity_out_dir/Trinity.fasta --transdecoder_pep Trinity.fasta.transdecoder.pep
+
 Load in the various outputs generated earlier:
-%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_swissprot_blastx \ swissprot.blastx.outfmt6
-%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite \
-LOAD_swissprot_blastp swissprot.blastp.outfmt6
+
+%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_swissprot_blastx swissprot.blastx.outfmt6
+
+%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_swissprot_blastp swissprot.blastp.outfmt6
 
 %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_pfam TrinotatePFAM.out
+
 %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_signalp signalp.out
-Generate the Trinotate Annotation Report
+### Generate the Trinotate Annotation Report
+
 % $TRINOTATE_HOME/Trinotate Trinotate.sqlite report > Trinotate.xls
+
 The above file can be very large. It's often useful to load it into a spreadsheet software tools such as MS-Excel. If you have a transcript identifier of interest, you can always just 'grep' to pull out the annotation for that transcript from this report.
 
 # 6. Differential expression with kallisto/R/DESeq2 
 
 ## a. Trinity Transcript Quantification (https://github.com/trinityrnaseq/trinityrnaseq/wiki/Trinity-Transcript-Quantification) 
 There are now several methods available for estimating transcript abundance in a genome-free manner, and these include alignment-based methods (aligning reads to the transcript assembly) and alignment-free methods (typically examining k-mer abundances in the reads and in the resulting assemblies).
+
 In Trinity, we provide direct support for running the alignment-based quantification methods RSEM and eXpress, as well as the ultra-fast alignment-free method kallisto and 'wicked-fast' salmon.
+
 The Trinity software does not come pre-packaged with any of these software tools, so be sure to download and install any that you wish to use. The tools should be available via your PATH setting (so, typing 'which kallisto' or 'which express' on the linux command line returns the path to where the tool is installed on your system).
-Estimating Transcript Abundance
-#kallisto install(https://pachterlab.github.io/kallisto/source )
-# prep reference
+### Estimating Transcript Abundance
+
+kallisto install(https://pachterlab.github.io/kallisto/source )
+
+**prep reference**
+
 % $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts cm_Trinity.fasta --est_method kallisto --trinity_mode --prep_reference --output_dir ./
-# align library
+
+**align library**
+
 % $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts cm_Trinity.fasta --seqType fq --left cm_c_1_S1_R1_001.fastq.gz --right cm_c_1_S1_R2_001.fastq.gz --est_method kallisto --trinity_mode --output_dir cm_c_1
-# switch the columns and add a header
+
+**switch the columns and add a header**
+
 % awk '{ print $2 " " $1}' cm_Trinity.fasta.gene_trans_map | sed '1 i\TXNAME\tGENEID' | sed 's/ /\t/g' > cm_tx2gene.tsv
+
 The key columns in the above salmon output are the transcript identifier 'Name', the 'NumReads' corresponding to the number of RNA-Seq fragments predicted to be derived from that transcript, and the 'TPM' column indicates the normalized expression values for the expression of that transcript in the sample (measured as Transcripts Per Million).
-Build Transcript and Gene Expression Matrices
+### Build Transcript and Gene Expression Matrices
 Using the transcript and gene-level abundance estimates for each of your samples, construct a matrix of counts and a matrix of normalized expression values using the following script:
+
 % $TRINITY_HOME/util/abundance_estimates_to_matrix.pl --est_method kallisto \
 --gene_trans_map Trinity.fasta.gene_trans_map     --out_prefix kallisto \
 --name_sample_by_basedir sampleA/abundance.tsv sampleB/abundance.tsv
