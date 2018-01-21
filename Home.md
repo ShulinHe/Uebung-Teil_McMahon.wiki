@@ -1,7 +1,7 @@
 # Content
 •	Dependencies
 
-•	Quality Control
+•	Fastq file intro & Quality Control
 
 •	De novo assembly with Trinity 
 
@@ -34,7 +34,52 @@
 
 for DESeq2 make sure you check the version via sessionInfo() if you are working on different computers
 
-# 2. Quality Control (https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
+# 2. Fastq file intro & Quality Control (https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
+## Fastq intro
+Header of raw illumina data(fastq.gz) from sequencing:
+
+@ EAS139:136:FC706VJ:2:2104:15343:197393 1:Y:18:ATCACG
+
+GCGCGNTTCAGGTTGTGTGGCACTATTCTGAGAGATCGTTACTTAGATCGTACCTTAGATGATGGCTTCCCTCGT
+
++
+
+AAAAA#EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAEEEEEEEEEEEEEEEE
+
+•	Line 1 begins with a '@' character and is followed by a sequence identifier and an optional description (like a FASTA title line).
+
+•	Line 2 is the raw sequence letters.
+
+•	Line 3 begins with a '+' character and is optionally followed by the same sequence identifier (and any description) again.
+
+•	Line 4 encodes the quality values for the sequence in Line 2, and must contain the same number of symbols as letters in the sequence.
+
+@EAS139:136:FC706VJ:2:2104:15343:197393 1:Y:18:ATCACG
+
+EAS139	the unique instrument name
+
+136	the run id
+
+FC706VJ	the flowcell id
+
+2	flowcell lane
+
+2104	tile number within the flowcell lane
+
+15343	'x'-coordinate of the cluster within the tile
+
+197393	'y'-coordinate of the cluster within the tile
+
+1	the member of a pair, 1 or 2 (paired-end or mate-pair reads only)
+
+Y	Y if the read is filtered, N otherwise
+
+18	0 when none of the control bits are on, otherwise it is an even number
+
+ATCACG	index sequence
+
+Quality Score Encoding (https://support.illumina.com/help/BaseSpace_OLH_009008/Content/Source/Informatics/BS/QualityScoreEncoding_swBS.htm )
+## FastQC
 The quality scores should stay high along the length of the read since they are relatively short. Many of the metrics will be pretty meaningless for RNAseq data. The overrepresented sequences should be mostly mitochondrial.
 
 fastqc -o qc -t 12 *_R*_fastq.gz
