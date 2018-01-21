@@ -37,7 +37,7 @@ for DESeq2 make sure you check the version via sessionInfo() if you are working 
 # 2. Fastq file intro & Quality Control (https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
 ## Fastq intro
 Header of raw illumina data(fastq.gz) from sequencing:
-
+`zcat *.fq.gz |head `
 @ EAS139:136:FC706VJ:2:2104:15343:197393 1:Y:18:ATCACG
 
 GCGCGNTTCAGGTTGTGTGGCACTATTCTGAGAGATCGTTACTTAGATCGTACCTTAGATGATGGCTTCCCTCGT
@@ -56,9 +56,9 @@ AAAAA#EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAEEEEEEEEEEEEEEEE
 
 @EAS139:136:FC706VJ:2:2104:15343:197393 1:Y:18:ATCACG
 
-**EAS139** the unique instrument name
+**EAS139** :the unique instrument name
 
-**136** the run id
+**136** :the run id
 
 **FC706VJ**	the flowcell id
 
