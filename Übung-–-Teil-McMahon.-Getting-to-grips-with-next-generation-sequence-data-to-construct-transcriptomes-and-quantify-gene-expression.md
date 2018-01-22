@@ -176,7 +176,7 @@ Capture some basic statistics about the Trinity assembly:
 
 which should generate data as follows. Note your numbers may vary slightly, as the assembly results are not deterministic.
 
-\################################
+>\###############################
 
 \## Counts of transcripts, etc.
 
@@ -185,27 +185,49 @@ which should generate data as follows. Note your numbers may vary slightly, as t
 Total trinity 'genes':	683
 
 Total trinity transcripts:	687
-Percent GC: 44.39
-########################################
-Stats based on ALL transcript contigs:
-########################################
-Contig N10: 742
-Contig N20: 525
-Contig N30: 423
-Contig N40: 346
-Contig N50: 300
-Median contig length: 216
-Average contig: 279.85
-Total assembled bases: 192257
-#####################################################
-## Stats based on ONLY LONGEST ISOFORM per 'GENE':
-#####################################################
-Contig N10: 728
-Contig N20: 524
-Contig N30: 420
-Contig N40: 343
-Contig N50: 296
-Median contig length: 215
-Average contig: 278.14
-Total assembled bases: 189969
 
+Percent GC: 44.39
+
+\########################################
+
+Stats based on ALL transcript contigs:
+
+\########################################
+
+Contig N10: 742
+
+Contig N20: 525
+
+Contig N30: 423
+
+Contig N40: 346
+
+Contig N50: 300
+
+Median contig length: 216
+
+Average contig: 279.85
+
+Total assembled bases: 192257
+
+\#####################################################
+
+\## Stats based on ONLY LONGEST ISOFORM per 'GENE':
+
+\#####################################################
+
+Contig N10: 728
+
+Contig N20: 524
+
+Contig N30: 420
+
+Contig N40: 343
+
+Contig N50: 296
+
+Median contig length: 215
+
+Average contig: 278.14
+
+Total assembled bases: 189969
