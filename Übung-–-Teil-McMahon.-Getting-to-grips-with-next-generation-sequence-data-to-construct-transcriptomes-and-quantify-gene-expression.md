@@ -250,12 +250,151 @@ A high quality transcriptome assembly is expected to have strong representation 
 
 First build a bowtie2 index for the Trinity assembly, required before running the alignment:
 
-%  bowtie2-build trinity_out_dir/Trinity.fasta trinity_out_dir/Trinity.fasta
+`%  bowtie2-build trinity_out_dir/Trinity.fasta trinity_out_dir/Trinity.fasta`
 
 Now, align the reads to the assembly:
 
-%   bowtie2 --local --no-unal -x trinity_out_dir/Trinity.fasta -q -1 data/wt_SRR1582651_1.fastq -2 data/wt_SRR1582651_2.fastq | samtools view -Sb - | samtools sort -o - - > bowtie2.bam
+`%   bowtie2 --local --no-unal -x trinity_out_dir/Trinity.fasta -q -1 data/wt_SRR1582651_1.fastq -2 data/wt_SRR1582651_2.fastq | samtools view -Sb - | samtools sort -o - - > bowtie2.bam`
 
-[bowtie2 --local --no-unal -x trinity/Trinity.fasta -q -1 Control_1_R1.fq,Control_2_R1.fq,Control_3_R1.fq,Treated_1_R1.fq,Treated_2_R1.fq,Treated_3_R1.fq -2 Control_1_R2.fq,Control_2_R2.fq,Control_3_R2.fq,Treated_1_R2.fq,Treated_2_R2.fq,Treated_3_R2.fq |samtools view -Sb |samtools sort -o -- >bowtie2.bam]
+`bowtie2 --local --no-unal -x trinity/Trinity.fasta -q -1 Control_1_R1.fq,Control_2_R1.fq,Control_3_R1.fq,Treated_1_R1.fq,Treated_2_R1.fq,Treated_3_R1.fq -2 Control_1_R2.fq,Control_2_R2.fq,Control_3_R2.fq,Treated_1_R2.fq,Treated_2_R2.fq,Treated_3_R2.fq |samtools view -Sb |samtools sort -o -- >bowtie2.bam`
 
 Generally, in a high quality assembly, you would expect to see at least ~70% aligned and at least ~70% of the reads to exist as proper pairs. 
+
+**Question:**
+* _What is the percent of reads that could be aligned back to the assembly? _
+
+(Our tiny read set used here in this workshop does not provide us with a high quality assembly, as only ~30% of aligned reads are mapped as proper pairs - which is usually the sign of a fractured assembly. In this case, deeper sequencing and assembly of more reads would be expected to lead to major improvements here.)
+
+**Optional: Using IGV to examine read support for assembled transcripts. **
+
+Every assembled transcript is only as valid as the reads that support it. If you ever want to examine the read support for one of your favorite transcripts, you could do this using the IGV browser. [more info are here](https://github.com/trinityrnaseq/trinityrnaseq/wiki/RNA-Seq-Read-Representation-by-Trinity-Assembly)
+## c. Benchmarking Universal Single-Copy Orthologs (http://busco.ezlab.org/)
+BUSCOs are not particularly meaningful, but they do give an indication as to whether different assemblies (from the same organism) are comparable, at least in terms of completeness. Of course for an RNAseq assembly we don't necessarily expect all conserved single copy orthologs to be expressed in the sampled tissues/stage, but it is nonetheless a good “benchmark”.
+
+Retrieve BUSCO:
+
+`% git clone https://gitlab.com/ezlab/busco`
+
+install BUSCO:
+
+`% python setup.py install –user`
+
+install dependents: NCBI BLAST+ & HMMER (HMMER v3.1b2)+search database(exmaple data from termite, so we use arthropoda database [http://busco.ezlab.org/v2/datasets/arthropoda_odb9.tar.gz ])
+
+edit configuration file:
+
+`% cp config.ini.default config.ini`
+
+run BUSCO
+
+`% python /path/to/BUSCO_v1.22/BUSCO_v1.22.py -o busco -i Trinity.fasta -l\ /path/to/BUSCO_v1.22/arthropoda -m tran`
+
+The short version of the results you can retrieve from “short.summary.txt”:
+
+\# BUSCO version is: 3.0.0
+
+\#  The  lineage  dataset  is:  sample  dataset  BUSCO  2.0  (Creation  date: 07.10.2016, number of species: 23, number of BUSCOs: 10)
+
+\# To reproduce this run: python scripts/run_BUSCO.py -i sample_data/target.fa -o TEST -l sample_data/example -m genome -c 1 -f
+
+\# Summarized benchmarking in BUSCO notation for file sample_data/target.fa
+
+\# BUSCO was run in mode: transcriptom
+
+C:80.0%[S:80.0%,D:0.0%],F:0.0%,M:20.0%,n:10
+
+8 Complete BUSCOs (C)
+
+8 Complete and single-copy BUSCOs (S)
+
+0 Complete and duplicated BUSCOs (D)
+
+0 Fragmented BUSCOs (F)
+
+2 Missing BUSCOs (M)
+
+10 Total BUSCO groups searched
+
+**Questions:**
+* _What is the BUSCO result for your assembly?_
+* _What is the reason for an assembly showing a high percent of duplicated BUSCOs?_
+
+# 5. Annotation with Trinotate (http://trinotate.github.io/) 
+Trinotate is a comprehensive annotation suite designed for automatic functional annotation of transcriptomes, particularly de novo assembled transcriptomes, from model or non-model organisms. Trinotate makes use of a number of different well referenced methods for functional annotation including homology search to known sequence data (BLAST+/SwissProt), protein domain identification (HMMER/PFAM), protein signal peptide and transmembrane domain prediction (signalP/tmHMM), and leveraging various annotation databases (eggNOG/GO/Kegg databases). All functional annotation data derived from the analysis of transcripts is integrated into a SQLite database which allows fast efficient searching for terms with specific qualities related to a desired scientific hypothesis or a means to create a whole annotation report for a transcriptome.
+
+Details in how to install programs and dependencies can be found [here](http://trinotate.github.io/). In this practical, in order to save time, we just need to install the following programs:
+
+Trinotate, TransDecoder, NCBI BLAST+, HMMER/PFAM, tmhmm v2
+## a. Bioinformatics analyses to gather evidence for potential biological functions
+### Identification of likely protein-coding regions in transcripts
+TransDecoder is a tool built to identify likely coding regions within transcript sequences. It identifies long open reading frames (ORFs) within transcripts and scores them according to their sequence composition. Those ORFs that encode sequences with compositional properties (codon frequencies) consistent with coding transcripts are reported. Here is more info about [TransDecoder](https://github.com/TransDecoder/TransDecoder/wiki).
+
+Copy and Install transdecoder program.
+
+`% git clone https://github.com/TransDecoder/TransDecoder.git`
+`% make`
+
+Running TransDecoder is a two-step process. First run the TransDecoder step that identifies all long ORFs.
+
+`% $TRANSDECODER_HOME/TransDecoder.LongOrfs -t ../trinity_out_dir/Trinity.fasta`
+
+Now, run the step that predicts which ORFs are likely to be coding.
+
+`% $TRANSDECODER_HOME/TransDecoder.Predict -t ../trinity_out_dir/Trinity.fasta`
+
+You'll now find a number of output files containing 'transdecoder' in their name:
+
+`%  ls -1 |grep transdecoder`
+
+The file we care about the most here is the 'Trinity.fasta.transdecoder.pep' file, which contains the protein sequences corresponding to the predicted coding regions within the transcripts.
+
+Go ahead and take a look at this file:
+
+`%   less Trinity.fasta.transdecoder.pep`
+
+There are a few items to take notice of in the above peptide file. The header lines includes the protein identifier composed of the original transcripts along with '|m.(number)'. The 'type' attribute indicates whether the protein is 'complete', containing a start and a stop codon; '5prime_partial', meaning it's missing a start codon and presumably part of the N-terminus; '3prime_partial', meaning it's missing the stop codon and presumably part of the C-terminus; or 'internal', meaning it's both 5prime-partial and 3prime-partial. You'll also see an indicator (+) or (-) to indicate which strand the coding region is found on, along with the coordinates of the ORF in that transcript sequence.
+This .pep file will be used for various sequence homology and other bioinformatics analyses below.
+
+**Questions:**
+* _How many proteins are predicted for your assembly in total?_
+* _How many predicted proteins are complete, 5prime partial, and 3prime partial?_
+### Sequence database prep
+Trinotate relies heavily on SwissProt and Pfam, and custom protein files are generated as described below to be specifically used with Trinotate. You can obtain the protein database files by running this Trinotate build process. This step will download several data resources including the latest version of swissprot, pfam, and other companion resources, create and populate a Trinotate boilerplate sqlite database (Trinotate.sqlite), and yield uniprot_sprot.pep file to be used with BLAST, and the Pfam-A.hmm.gz file to be used for Pfam searches. Run the build process like so:
+
+` % TRINOTATE_HOME/admin/Build_Trinotate_Boilerplate_SQLite_db.pl  Trinotate `
+
+and once it completes, it will provide to you:
+
+ Trinotate.sqlite
+ 
+ uniprot_sprot.pep
+ 
+ Pfam-A.hmm.gz 
+
+Prepare the protein database for blast searches by:
+
+ `% makeblastdb -in uniprot_sprot.pep -dbtype prot `
+
+Uncompress and prepare the Pfam database for use with hmmscan like so:
+
+`% gunzip Pfam-A.hmm.gz`
+
+`% hmmpress Pfam-A.hmm`
+### Sequence homology searches
+Blastx is a program that enables sequence searching against a vast database of publically  available nucleotide sequence data. HMMER is used for searching sequence databases for sequence homologs, and for making sequence alignments. It implements methods using probabilistic models called profile hidden Markov models (profile HMMs). 
+
+Let's run blastx again to capture likely homolog information, and we'll use our E-value threshold to 1e-3.
+
+`% blastx -db ../data/mini_sprot.pep -query ../trinity_out_dir/Trinity.fasta -num_threads 2 – max_target_seqs 1 -outfmt 6 -evalue 1e-3  > swissprot.blastx.outfmt6`
+
+next, let's look for sequence homologies by just searching our predicted protein sequences rather than using the entire transcript as a target:
+
+`% blastp -query Trinity.fasta.transdecoder.pep  -db ../data/mini_sprot.pep -num_threads 2 \`
+`-max_target_seqs 1 -outfmt 6 -evalue 1e-5  > swissprot.blastp.outfmt6`
+
+Using our predicted protein sequences, let's also run a HMMER search against the Pfam database, and identify conserved domains that might be indicative or suggestive of function:
+
+`% hmmscan --cpu 2 --domtblout TrinotatePFAM.out  ../data/trinotate_data/Pfam-A.hmm Trinity.fasta.transdecoder.pep`
+
+Note, hmmscan might take a few minutes to run.
+
