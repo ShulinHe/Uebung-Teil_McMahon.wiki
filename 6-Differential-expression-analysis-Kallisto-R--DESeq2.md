@@ -28,7 +28,7 @@ The format of the output is short, providing the key essential metrics:
 **4. switch the columns and add a header to generate tx2gene file**
 
 `% awk '{ print  " " }' Trinity.fasta.gene_trans_map | sed '1 i\TXNAME\tGENEID' | sed 's/ /\t/g' > tx2gene.tsv`
-### 2. Build Transcript and Gene Expression Matrices
+### Build Transcript and Gene Expression Matrices
 Using the transcript and gene-level abundance estimates for each of your samples, construct a matrix of counts and a matrix of normalized expression values using the following script:
 
 `% $TRINITY_HOME/util/abundance_estimates_to_matrix.pl --est_method kallisto \`
