@@ -9,13 +9,13 @@ The Trinity software does not come pre-packaged with any of these software tools
 ### Estimating Transcript Abundance
 Any of the abundance estimation methods will provide transcript-level estimates of the count of RNA-Seq fragments that were derived from each transcript, in addition to a normalized measure of transcript expression that takes into account the transcript length, the number of reads mapped to the transcript, and the the total number of reads that mapped to any transcript. Normalized expression metrics may be reported as 'fragments per kilobase transcript length per million fragments mapped' (FPKM) or 'transcripts per million transcripts' (TPM). The TPM metric is generally preferred to FPKM, given the property that all values will always sum up to 1 million (FPKM values will tend to not sum up to the same value across samples). 
 
-**kallisto install(https://pachterlab.github.io/kallisto/source )**
+**1. kallisto install(https://pachterlab.github.io/kallisto/source )**
 
-**prep reference**
+**2. prep reference**
 
 `% $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts Trinity.fasta --est_method kallisto --trinity_mode --prep_reference --output_dir ./`
 
-**align library**
+**3. align library**
 
 `% $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts Trinity.fasta --seqType fq --left fastq.gz --right fastq.gz --est_method kallisto --trinity_mode --output_dir A`
 
@@ -25,10 +25,10 @@ The format of the output is short, providing the key essential metrics:
 
 >TRINITY_DN10_c0_g1_i1	334	100.489	          13	         4186.62
 
-**switch the columns and add a header to generate tx2gene file**
+**4. switch the columns and add a header to generate tx2gene file**
 
 `% awk '{ print  " " }' Trinity.fasta.gene_trans_map | sed '1 i\TXNAME\tGENEID' | sed 's/ /\t/g' > tx2gene.tsv`
-### Build Transcript and Gene Expression Matrices
+### 2. Build Transcript and Gene Expression Matrices
 Using the transcript and gene-level abundance estimates for each of your samples, construct a matrix of counts and a matrix of normalized expression values using the following script:
 
 `% $TRINITY_HOME/util/abundance_estimates_to_matrix.pl --est_method kallisto \`
@@ -39,7 +39,7 @@ Using the transcript and gene-level abundance estimates for each of your samples
 
 ## b. Defferential expression analysis R/DESeq2 (https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html )
 From here,  we will start to analysis by using R
-### Read in data
+###  Read in data
 
 `% library(tximport)`
 
@@ -90,14 +90,16 @@ this derives the sample names from the count dataframe - safer than doing it man
 drop variables that won't be fitted
 
 `% sampleTable <- dplyr::select(sampleTable, -library, -species)`
-### Data transformations and visualization
+###  Data transformations and visualization
 Count data transformations
 
 `% rld <- rlog(dds, blind=FALSE)`
 
 `% head(assay(rld), 3)`
 ### Data quality assessment by sample clustering and visualization
+
 **1. Heatmap of the sample-to-sample distances**
+
 A use of the transformed data is sample clustering. Here, we apply the dist function to the transpose of the transformed count matrix to get sample-to-sample distances.
 
 `% sampleDists <- dist(t(assay(rld)))`
@@ -118,6 +120,8 @@ A use of the transformed data is sample clustering. Here, we apply the dist func
 * _What is the sample-to-sample distances of the example data? (inspect and produce the heatmap)_
 
 **2. Principal component plot of the samples**
+
+
 Related to the distance matrix is the PCA plot, which shows the samples in the 2D plane spanned by their first two principal components. This type of plot is useful for visualizing the overall effect of experimental covariates and batch effects.
 
 `% plotPCA(rld, intgroup=c("condition", "type"))`
@@ -149,7 +153,7 @@ Results tables are generated using the function results, which extracts a result
 
 ### Exploring and exporting results
 
-**MA-plot**
+**1. MA-plot**
 
 In DESeq2, the function plotMA shows the log2 fold changes attributable to a given variable over the mean of normalized counts for all the samples in the DESeqDataSet. Points will be colored red if the adjusted p value is less than 0.1. Points which fall out of the window are plotted as open triangles pointing either up or down.
 
@@ -163,7 +167,7 @@ It is more useful visualize the MA-plot for the shrunken log2 fold changes, whic
 * _Produce the MA-plot for the example data._
 
 
-**Plot counts**
+**2. Plot counts**
 
 It can also be useful to examine the counts of reads for a single gene across the groups. A simple function for making this plot is plotCounts, which normalizes counts by sequencing depth and adds a pseudocount of 1/2 to allow for log scale plotting. The counts are grouped by the variables in intgroup, where more than one variable can be specified. Here we specify the gene which had the smallest p value from the results table created above. You can select the gene to plot by rowname or by numeric index.
 
@@ -173,7 +177,7 @@ It can also be useful to examine the counts of reads for a single gene across th
 
 * _Plot the 5 most significantly changed genes in your example data._
 
-**Write results out**
+**3. Write results out**
 
 `% ResSig<- subset(res, padj<0.05 & abs(log2FoldChange)>1)`
 
