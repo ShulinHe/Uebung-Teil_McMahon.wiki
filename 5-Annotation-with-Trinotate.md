@@ -15,11 +15,11 @@ Copy and Install transdecoder program.
 
 Running TransDecoder is a two-step process. First run the TransDecoder step that identifies all long ORFs.
 
-`% $TRANSDECODER_HOME/TransDecoder.LongOrfs -t ../trinity_out_dir/Trinity.fasta`
+`% $TRANSDECODER_HOME/TransDecoder.LongOrfs -t ../Trinity_out_dir/Trinity.fasta`
 
 Now, run the step that predicts which ORFs are likely to be coding.
 
-`% $TRANSDECODER_HOME/TransDecoder.Predict -t ../trinity_out_dir/Trinity.fasta`
+`% $TRANSDECODER_HOME/TransDecoder.Predict -t ../Trinity_out_dir/Trinity.fasta`
 
 You'll now find a number of output files containing 'transdecoder' in their name:
 
@@ -37,6 +37,7 @@ This .pep file will be used for various sequence homology and other bioinformati
 **Questions:**
 * _How many proteins are predicted for your assembly in total?_
 * _How many predicted proteins are complete, 5prime partial, and 3prime partial?_
+
 ### Sequence database prep
 Trinotate relies heavily on SwissProt and Pfam, and custom protein files are generated as described below to be specifically used with Trinotate. You can obtain the protein database files by running this Trinotate build process. This step will download several data resources including the latest version of swissprot, pfam, and other companion resources, create and populate a Trinotate boilerplate sqlite database (Trinotate.sqlite), and yield uniprot_sprot.pep file to be used with BLAST, and the Pfam-A.hmm.gz file to be used for Pfam searches. Run the build process like so:
 
@@ -59,17 +60,18 @@ Uncompress and prepare the Pfam database for use with hmmscan like so:
 `% gunzip Pfam-A.hmm.gz`
 
 `% hmmpress Pfam-A.hmm`
+
 ### Sequence homology searches
 Blastx is a program that enables sequence searching against a vast database of publically  available nucleotide sequence data. HMMER is used for searching sequence databases for sequence homologs, and for making sequence alignments. It implements methods using probabilistic models called profile hidden Markov models (profile HMMs). 
 
 Let's run blastx again to capture likely homolog information, and we'll use our E-value threshold to 1e-3.
 
-`% blastx -db ../data/mini_sprot.pep -query ../trinity_out_dir/Trinity.fasta -num_threads 2 – max_target_seqs 1 -outfmt 6 -evalue 1e-3  > swissprot.blastx.outfmt6`
+`% blastx -db $unisprot.pep -query ../trinity_out_dir/Trinity.fasta -num_threads 2 – max_target_seqs 1 -outfmt 6 -evalue 1e-3  > swissprot.blastx.outfmt6`
 
 next, let's look for sequence homologies by just searching our predicted protein sequences rather than using the entire transcript as a target:
 
-`% blastp -query Trinity.fasta.transdecoder.pep  -db ../data/mini_sprot.pep -num_threads 2 \`
-`-max_target_seqs 1 -outfmt 6 -evalue 1e-5  > swissprot.blastp.outfmt6`
+`% blastp -query Trinity.fasta.transdecoder.pep  -db ../data/uni_sprot.pep -num_threads 2 \`
+`-max_target_seqs 1 -outfmt 6 -evalue 1e-3  > swissprot.blastp.outfmt6`
 
 Using our predicted protein sequences, let's also run a HMMER search against the Pfam database, and identify conserved domains that might be indicative or suggestive of function:
 
@@ -78,7 +80,7 @@ Using our predicted protein sequences, let's also run a HMMER search against the
 Note, hmmscan might take a few minutes to run.
 
 ### Computational prediction of sequence features
-The signalP and tmhmm software tools are very useful for predicting signal peptides (secretion signals) and transmembrane domains, respectively. Here we just run tmhmm.
+The signalP and tmhmm software tools are very useful for predicting signal peptides (secretion signals) and transmembrane domains, respectively. Here we just run tmhmm for saving time.
 
 Running tmHMM to predict transmembrane regions:
 
@@ -93,7 +95,7 @@ Copy the provided Trinotate.sqlite boilerplate database into your Trinotate work
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
 
 `%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init -- gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map \`
-`--transcript_fasta ../trinity_out_dir/Trinity.fasta --transdecoder_pep Trinity.fasta.transdecoder.pep`
+`--transcript_fasta ../Trinity_out_dir/Trinity.fasta --transdecoder_pep Trinity.fasta.transdecoder.pep`
 
 Load in the various outputs generated earlier:
 
@@ -103,7 +105,7 @@ Load in the various outputs generated earlier:
 
 `%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_pfam TrinotatePFAM.out`
 
-`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_signalp signalp.out`
+`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_tmhmm tmhmm.out`
 
 ### Generate the Trinotate Annotation Report
 
