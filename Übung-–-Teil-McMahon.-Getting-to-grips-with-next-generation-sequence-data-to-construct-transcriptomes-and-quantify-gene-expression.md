@@ -93,6 +93,7 @@ Explanation of the first line
 **ATCACG**:	index sequence
 
 **The code of the quality score (higher number = higher quality/reliability) can be found here: **(https://support.illumina.com/help/BaseSpace_OLH_009008/Content/Source/Informatics/BS/QualityScoreEncoding_swBS.htm )
+
 To inspect the quality of the reads, run fastqc on all of the libraries
 
 `fastqc -o qc -t 12 *_R*_fastq.gz`
@@ -109,4 +110,46 @@ The quality scores should stay high along the length of the read since they are 
 **Exercise:**
 * _Print representative FastQC summary plots for one of your libraries._
 
+# 3. De novo assembly with Trinity (https://github.com/trinityrnaseq/trinityrnaseq/wiki)
+To examine the transcriptome of a new organism (in this case the termite Neotermes castaneum), we do something called de novo transcriptome assembly. Normally, in the case of a model-species with a sequenced and well-annotated genome, we would simply use the genome as a reference, against which our mRNA reads can be mapped. But since we are working with a non-model organism that does not currently have a reference genome, we need to use as much data as possible to reconstruct our transcriptome entirely from scratch. We therefore use all libraries available to us (all 6) produce the assembly.
+
+Trinity, developed at the Broad Institute and the Hebrew University of Jerusalem, represents a novel method for the efficient and robust de novo reconstruction of transcriptomes from RNA-seq data. Trinity combines three independent software modules: Inchworm, Chrysalis, and Butterfly, applied sequentially to process large volumes of RNA-seq reads. Trinity partitions the sequence data into many individual de Bruijn graphs, each representing the transcriptional complexity at a given gene or locus, and then processes each graph independently to extract full-length splicing isoforms and to tease apart transcripts derived from paralogous genes (more information [here](https://github.com/trinityrnaseq/trinityrnaseq/wiki)).
+
+[Installing Trinity](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Installing-Trinity)
+
+After installing Trinity, the first thing we need to consider when assembling de novo transcriptomes is that we want to exclude unreliable reads/read portions. For example, we need to trim the biased/low quality portions of reads using the software Trimmomatic. Thankfully, when we call Trinity, we can incorporate read-trimming automatically into assembly. We can also incorporate a couple of other options (such as read normalization).
+
+The various options that are available for the Trimmomatic software are described on the [Trimmomatic software website](http://www.usadellab.org/cms/?page=trimmomatic). The Trimmomatic software is bundled as a trinity plugin for convenience. (code in trinity: ILLUMINACLIP:$TRIMMOMATIC_DIR/adapters/TruSeq3-PE.fa:2:30:10 SLIDINGWINDOW:4:5 LEADING:5 TRAILING:5 MINLEN:25" [detail](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Running-Trinity#trimmomatic))
+
+Since we are using only a small dataset for this course, the following assembly process only uses 4 GB of RAM (--max_memory 4G) and 4 cpus (--CPU 4). Automatic read-trimming (to remove adapters and so forth) is specified by trims (--trimmomatic). Read normalization (e.g. to remove read duplicates) can also be incorporated into the trinity command (--normalize_reads). Record messages in a log file (a VERY good idea) can also be specified (&> log00.txt). Since there are potentially a lot of reads, Trinity first normalizes each set of reads (if it instead normalized all at once it might run out of RAM) before finally combining the remainder and normalizing a final time (--normalize_by_read_set):
+
+`% $TRINITY_HOME/Trinity --seqType fq --max_memory 4G --left $file1_1,$file2_1 --right $file1_2,$file2_2 --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output trinity &> log00.txt`
+
+`~/opt/trinityrnaseq-Trinity-v2.5.1/Trinity --seqType fq --max_memory 8G --left Control_1_R1.fq,Control_2_R1.fq,Control_3_R1.fq,Treated_1_R1.fq,Treated_2_R1.fq,Treated_3_R1.fq --right Control_1_R2.fq,Control_2_R2.fq,Control_3_R2.fq,Treated_1_R2.fq,Treated_2_R2.fq,Treated_3_R2.fq --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output trinity`
+
+_(Problems with libtbb-so-2 http://www.metagenomics.wiki/tools/bowtie2/install/libtbb-so-2)_
+
+Output of assembly fasta files:
+
+When Trinity completes (this will take a few minutes), it will create a 'Trinity.fasta' output file in your output directory.
+
+The FASTA sequence header for each of the transcripts contains the identifier for the transcript (eg. 'TRINITY_DN506_c0_g1_i1'), the length of the transcript, and then some information about how the path was reconstructed by the software by traversing nodes within the graph.
+
+>TRINITY_DN506_c0_g1_i1 len=171 path=[149:0-170] [-1, 149, -2]
+
+TGAGTATGGTTTTGCCGGTTTGGCTGTTGGTGCAGCTTTGAAGGGCCTAAAGCCAATTGT
+TGAATTCATGTCATTCAACTTCTCCATGCAAGCCATTGACCATGTCGTTAACTCGGCAGC
+AAAGACACATTATATGTCTGGTGGTACCCAAAAATGTCAAATCGTGTTCAG
+
+
+>TRINITY_DN512_c0_g1_i1 len=168 path=[291:0-167] [-1, 291, -2]
+
+ATATCAGCATTAGACAAAAGATTGTAAAGGATGGCATTAGGTGGTCGAAGTTTCAGGTCT
+
+It is often the case that multiple isoforms will be reconstructed for the same 'gene'. Here, the 'gene' identifier corresponds to the prefix of the transcript identifier, such as 'TRINITY_DN506_c0_g1', and the different isoforms for that 'gene' will contain different isoform numbers in the suffix of the identifier (eg. TRINITY_DN506_c0_g1_i1 and TRINITY_DN506_c0_g1_i2 would be two different isoform sequences reconstructed for the single gene TRINITY_DN506_c0_g1). It is useful to perform certain downstream analyses, such as differential expression, at both the 'gene' and at the 'isoform' level, as we'll do later below.
+
+**Question:**
+* _After trimming and normalization, how many reads have been used in the final assembly (in percent)?_
+**Exercise:**
+* _Print a summary of the major headline statistics for your assembly _
 
