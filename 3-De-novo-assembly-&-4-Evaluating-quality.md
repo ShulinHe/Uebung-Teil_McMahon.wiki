@@ -1,23 +1,23 @@
 # 3. De novo assembly with Trinity (https://github.com/trinityrnaseq/trinityrnaseq/wiki)
-To examine the transcriptome of a new organism (in this case the termite Neotermes castaneum), we do something called de novo transcriptome assembly. Normally, in the case of a model-species with a sequenced and well-annotated genome, we would simply use the genome as a reference, against which our mRNA reads can be mapped. But since we are working with a non-model organism that does not currently have a reference genome, we need to use as much data as possible to reconstruct our transcriptome entirely from scratch. We therefore use all libraries available to us (all 6) produce the assembly.
+To examine the transcriptome of a new organism (in this case the termite _Neotermes castaneum_), we do something called de novo transcriptome assembly. Normally, in the case of a model-species with a sequenced and well-annotated genome, we would simply use the genome as a reference, against which our mRNA reads can be mapped. But since we are working with a non-model organism that does not currently have a reference genome, we need to use as much data as possible to reconstruct our transcriptome entirely from scratch. We therefore use all libraries available to us (**all 6**) produce the assembly.
 
 Trinity, developed at the Broad Institute and the Hebrew University of Jerusalem, represents a novel method for the efficient and robust de novo reconstruction of transcriptomes from RNA-seq data. Trinity combines three independent software modules: Inchworm, Chrysalis, and Butterfly, applied sequentially to process large volumes of RNA-seq reads. Trinity partitions the sequence data into many individual de Bruijn graphs, each representing the transcriptional complexity at a given gene or locus, and then processes each graph independently to extract full-length splicing isoforms and to tease apart transcripts derived from paralogous genes (more information [here](https://github.com/trinityrnaseq/trinityrnaseq/wiki)).
 
 [Installing Trinity](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Installing-Trinity)
 
+_(Problems with libtbb-so-2 http://www.metagenomics.wiki/tools/bowtie2/install/libtbb-so-2)_
+
 After installing Trinity, the first thing we need to consider when assembling de novo transcriptomes is that we want to exclude unreliable reads/read portions. For example, we need to trim the biased/low quality portions of reads using the software Trimmomatic. Thankfully, when we call Trinity, we can incorporate read-trimming automatically into assembly. We can also incorporate a couple of other options (such as read normalization).
 
 The various options that are available for the Trimmomatic software are described on the [Trimmomatic software website](http://www.usadellab.org/cms/?page=trimmomatic). The Trimmomatic software is bundled as a trinity plugin for convenience. (code in trinity: ILLUMINACLIP:$TRIMMOMATIC_DIR/adapters/TruSeq3-PE.fa:2:30:10 SLIDINGWINDOW:4:5 LEADING:5 TRAILING:5 MINLEN:25" [detail](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Running-Trinity#trimmomatic))
 
-Since we are using only a small dataset for this course, the following assembly process only uses 4 GB of RAM (--max_memory 4G) and 4 cpus (--CPU 4). Automatic read-trimming (to remove adapters and so forth) is specified by trims (--trimmomatic). Read normalization (e.g. to remove read duplicates) can also be incorporated into the trinity command (--normalize_reads). Record messages in a log file (a VERY good idea) can also be specified (&> log00.txt). Since there are potentially a lot of reads, Trinity first normalizes each set of reads (if it instead normalized all at once it might run out of RAM) before finally combining the remainder and normalizing a final time (--normalize_by_read_set):
+Since we are using only a small dataset for this course, the following assembly process only uses 4 GB of RAM (--max_memory 4G) and 4 cpus (--CPU 4). Automatic read-trimming (to remove adapters and so forth) is specified by trims (--trimmomatic). Read normalization (e.g. to remove read duplicates) can also be incorporated into the trinity command (--normalize_reads). Record all running messages in a log file (a VERY good idea) can also be specified (&> log00.txt). Since there are potentially a lot of reads, Trinity first normalizes each set of reads (if it instead normalized all at once it might run out of RAM) before finally combining the remainder and normalizing a final time (--normalize_by_read_set):
 
 `% $TRINITY_HOME/Trinity --seqType fq --max_memory 4G --left $file1_1,$file2_1 --right $file1_2,$file2_2 --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output trinity &> log00.txt`
 
-`~/opt/trinityrnaseq-Trinity-v2.5.1/Trinity --seqType fq --max_memory 8G --left Control_1_R1.fq,Control_2_R1.fq,Control_3_R1.fq,Treated_1_R1.fq,Treated_2_R1.fq,Treated_3_R1.fq --right Control_1_R2.fq,Control_2_R2.fq,Control_3_R2.fq,Treated_1_R2.fq,Treated_2_R2.fq,Treated_3_R2.fq --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output trinity`
+`% $TRINITY_HOME/Trinity --seqType fq --max_memory 4G --left Control_1_R1.fq,Control_2_R1.fq,Control_3_R1.fq,Treated_1_R1.fq,Treated_2_R1.fq,Treated_3_R1.fq --right Control_1_R2.fq,Control_2_R2.fq,Control_3_R2.fq,Treated_1_R2.fq,Treated_2_R2.fq,Treated_3_R2.fq --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output trinity &>log00.txt`
 
-_(Problems with libtbb-so-2 http://www.metagenomics.wiki/tools/bowtie2/install/libtbb-so-2)_
-
-Output of assembly fasta files:
+**Output of assembly fasta files:**
 
 When Trinity completes (this will take a few minutes), it will create a 'Trinity.fasta' output file in your output directory.
 
@@ -48,7 +48,7 @@ There are several ways to quantitatively as well as qualitatively assess the ove
 ## a. Assembly Statistics
 You can count the number of assembled transcripts by using 'grep' to retrieve only the FASTA header lines and piping that output into 'wc' (word count utility) with the '-l' parameter to just count the number of lines.
 
-`% grep '>' trinity_out_dir/Trinity.fasta | wc -l`
+`% grep '>' $trinity_out_dir/Trinity.fasta | wc -l`
 
 It's useful to know how many transcript contigs were assembled, but it's not very informative. The deeper you sequence, the more transcript contigs you will be able to reconstruct. It's not unusual to assemble over a million transcript contigs with very deep data sets and complex transcriptomes, but as you 'll see below, a fraction of the transcripts generally best represent the input RNA-Seq reads.
 
@@ -60,7 +60,7 @@ It's useful to know how many transcript contigs were assembled, but it's not ver
 
 Capture some basic statistics about the Trinity assembly:
 
-`% $TRINITY_HOME/util/TrinityStats.pl trinity_out_dir/Trinity.fasta`
+`% $TRINITY_HOME/util/TrinityStats.pl $Trinity_out_dir/Trinity.fasta`
 
 which should generate data as follows. Note your numbers may vary slightly, as the assembly results are not deterministic.
 
@@ -120,7 +120,7 @@ Average contig: 278.14
 
 Total assembled bases: 189969
 
-The total number of reconstructed transcripts should match up identically to what we counted earlier with our simple 'grep | wc' command. The total number of 'genes' is also reported - and simply involves counting up the number of unique transcript identifier prefixes (without the _i isoform numbers). When the 'gene' and 'transcript' identifiers differ, it's due to transcripts being reported as alternative isoforms for the same gene. In our tiny example data set, we reconstruct only a small number of alternative isoforms, tackling an insect or mammal transcriptome would be expected to yield many alternative isoforms.
+The total number of reconstructed transcripts should match up identically to what we counted earlier with our simple 'grep | wc' command. The total number of 'genes' is also reported - and simply involves counting up the number of unique transcript identifier prefixes (without the _i isoform numbers). When the 'gene' and 'transcript' identifiers differ, it's due to transcripts being reported as alternative isoforms for the same gene. In our tiny example data set, we reconstruct only a small number of alternative isoforms, though tackling an insect or mammal transcriptome would be expected to yield many alternative isoforms.
 
 You'll also see 'Contig N50' values reported. The 'N50 statistic indicates that at least half of the assembled bases are in contigs of at least that contig length'.
 
@@ -138,11 +138,11 @@ A high quality transcriptome assembly is expected to have strong representation 
 
 First build a bowtie2 index for the Trinity assembly, required before running the alignment:
 
-`%  bowtie2-build trinity_out_dir/Trinity.fasta trinity_out_dir/Trinity.fasta`
+`%  bowtie2-build $Trinity_out_dir/Trinity.fasta Trinity_out_dir/Trinity.fasta`
 
 Now, align the reads to the assembly:
 
-`%   bowtie2 --local --no-unal -x trinity_out_dir/Trinity.fasta -q -1 data/wt_SRR1582651_1.fastq -2 data/wt_SRR1582651_2.fastq | samtools view -Sb - | samtools sort -o - - > bowtie2.bam`
+`%   bowtie2 --local --no-unal -x $Trinity_out_dir/Trinity.fasta -q -1 $left_fastq_files_seperated_by_comma -2 $right_fastq_files_seperated_by_comma   | samtools view -Sb - | samtools sort -o - - > bowtie2.bam`
 
 `bowtie2 --local --no-unal -x trinity/Trinity.fasta -q -1 Control_1_R1.fq,Control_2_R1.fq,Control_3_R1.fq,Treated_1_R1.fq,Treated_2_R1.fq,Treated_3_R1.fq -2 Control_1_R2.fq,Control_2_R2.fq,Control_3_R2.fq,Treated_1_R2.fq,Treated_2_R2.fq,Treated_3_R2.fq |samtools view -Sb |samtools sort -o -- >bowtie2.bam`
 
@@ -156,6 +156,7 @@ Generally, in a high quality assembly, you would expect to see at least ~70% ali
 **Optional: Using IGV to examine read support for assembled transcripts.**
 
 Every assembled transcript is only as valid as the reads that support it. If you ever want to examine the read support for one of your favorite transcripts, you could do this using the IGV browser. [more info are here](https://github.com/trinityrnaseq/trinityrnaseq/wiki/RNA-Seq-Read-Representation-by-Trinity-Assembly)
+
 ## c. Benchmarking Universal Single-Copy Orthologs (http://busco.ezlab.org/)
 BUSCOs are not particularly meaningful, but they do give an indication as to whether different assemblies (from the same organism) are comparable, at least in terms of completeness. Of course for an RNAseq assembly we don't necessarily expect all conserved single copy orthologs to be expressed in the sampled tissues/stage, but it is nonetheless a good “benchmark”.
 
@@ -167,7 +168,7 @@ install BUSCO:
 
 `% python setup.py install –user`
 
-install dependents: NCBI BLAST+ & HMMER (HMMER v3.1b2)+search database(exmaple data from termite, so we use arthropoda database [http://busco.ezlab.org/v2/datasets/arthropoda_odb9.tar.gz ])
+install dependents: NCBI BLAST +  HMMER (HMMER v3.1b2)+ search database(example data from termite, so we use arthropoda database [http://busco.ezlab.org/v2/datasets/arthropoda_odb9.tar.gz ])
 
 edit configuration file:
 
