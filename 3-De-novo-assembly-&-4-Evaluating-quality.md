@@ -130,7 +130,7 @@ Most of this is not quantitatively useful, and the values are only reported for 
 
 •Highly sensitive reconstruction of lowly expressed isoforms: If an assembler is able to reconstruct transcript contigs for those transcirpts that are very lowly expressed, these contigs will tend to be short and numerous, biasing the N50 value towards lower values. As one sequences deeper, there will be more evidence (reads) available to enable reconstruction of these short lowly expressed transcripts, and so deeper sequencing can also provide a downward skew of the N50 value.
 
-**Question: **
+**Question:**
 * _What is the average contig length and median contig length of your assembly? (Constructred from only the longest isoforms of each “gene”.)_
 
 ## b. Representation of reads
@@ -149,11 +149,11 @@ Now, align the reads to the assembly:
 Generally, in a high quality assembly, you would expect to see at least ~70% aligned and at least ~70% of the reads to exist as proper pairs. 
 
 **Question:**
-* _What is the percent of reads that could be aligned back to the assembly? _
+* _What is the percent of reads that could be aligned back to the assembly?_
 
 (Our tiny read set used here in this workshop does not provide us with a high quality assembly, as only ~30% of aligned reads are mapped as proper pairs - which is usually the sign of a fractured assembly. In this case, deeper sequencing and assembly of more reads would be expected to lead to major improvements here.)
 
-**Optional: Using IGV to examine read support for assembled transcripts. **
+**Optional: Using IGV to examine read support for assembled transcripts.**
 
 Every assembled transcript is only as valid as the reads that support it. If you ever want to examine the read support for one of your favorite transcripts, you could do this using the IGV browser. [more info are here](https://github.com/trinityrnaseq/trinityrnaseq/wiki/RNA-Seq-Read-Representation-by-Trinity-Assembly)
 ## c. Benchmarking Universal Single-Copy Orthologs (http://busco.ezlab.org/)
