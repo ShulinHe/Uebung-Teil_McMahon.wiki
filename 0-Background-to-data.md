@@ -1,18 +1,3 @@
-Getting to grips with next generation sequence data to construct transcriptomes and quantify gene expression
-
-# Contents
-
-**•	Dependencies**
-
-**•	Fastq file intro & Quality Control**
-
-**•	De novo assembly with Trinity**
-
-**•	Evaluating the quality of the assembly**
-
-**•	Annotation with Trinotate**
-
-**•	Differential expression with kallisto/R/DESeq2**
 # Background to data
 The data we are going to look at today is RNA-seq data, which means that we have used RNA and not DNA as the starting material to be sequenced. This is because we want to know which genes are being expressed in the organism (in this case, from the social termite, **[Neotermes castaneum](http://entnemdept.ufl.edu/creatures/urban/termites/neotermes.html)**). 
 
