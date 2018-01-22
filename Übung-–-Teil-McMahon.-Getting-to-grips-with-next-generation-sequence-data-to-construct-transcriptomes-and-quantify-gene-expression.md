@@ -465,3 +465,111 @@ The format of the output is short, providing the key essential metrics:
 **switch the columns and add a header to generate tx2gene file**
 
 `% awk '{ print  " " }' Trinity.fasta.gene_trans_map | sed '1 i\TXNAME\tGENEID' | sed 's/ /\t/g' > tx2gene.tsv`
+### Build Transcript and Gene Expression Matrices
+Using the transcript and gene-level abundance estimates for each of your samples, construct a matrix of counts and a matrix of normalized expression values using the following script:
+
+`% $TRINITY_HOME/util/abundance_estimates_to_matrix.pl --est_method kallisto \`
+`--gene_trans_map Trinity.fasta.gene_trans_map     --out_prefix kallisto \`
+`--name_sample_by_basedir sampleA/abundance.tsv sampleB/abundance.tsv`
+
+**Optional: depending on matrices, a few quality check analysis could be performed with scripts bundled with trinity. [Here are more info](https://github.com/trinityrnaseq/trinityrnaseq/wiki/QC-Samples-and-Biological-Replicates).**
+
+## b. Defferential expression analysis R/DESeq2 (https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html )
+From here,  we will start to analysis by using R
+### Read in data
+
+`% library(tximport)`
+
+`% library(readr)`
+
+`% library("tximportData")`
+
+`this assumes you are the directory containing the kallisto output`
+
+`% dir <- "./"`
+
+`% run <- c("cm_c_1", "cm_c_2", "cm_t_1", "cm_t_2")`
+
+`% files <- file.path(dir, run, "abundance.tsv")`
+
+`% names(files) <- run`
+
+`% all(file.exists(files))`
+
+`% tx2gene <- read_tsv("cm_tx2gene.tsv")`
+
+`% txi <- tximport(files, type = "kallisto", tx2gene = tx2gene, reader = read_tsv)`
+
+### sample information and the design formula
+`% library(tidyr)`
+
+`% library(dplyr)`
+
+`% library(cowplot)`
+
+`% library(tibble)`
+
+this derives the sample names from the count dataframe - safer than doing it manually
+
+`% sampleTable <- as.data.frame(colnames(txi$counts))`
+
+`% colnames(sampleTable) <- "library"`
+
+`% sampleTable <- separate(sampleTable, library, into = c("species", "treatment"), sep = "_", remove = FALSE, extra 
+= "drop")`
+
+`% sampleTable$treatment <- gsub("^c$", "control", sampleTable$treatment)`
+
+`% sampleTable$treatment <- gsub("^t$", "treatment", sampleTable$treatment)`
+
+`% rownames(sampleTable) <- sampleTable$library`
+
+drop variables that won't be fitted
+
+`% sampleTable <- dplyr::select(sampleTable, -library, -species)`
+### Data transformations and visualization
+Count data transformations
+
+`% rld <- rlog(dds, blind=FALSE)`
+
+`% head(assay(rld), 3)`
+### Data quality assessment by sample clustering and visualization
+**1. Heatmap of the sample-to-sample distances**
+A use of the transformed data is sample clustering. Here, we apply the dist function to the transpose of the transformed count matrix to get sample-to-sample distances.
+
+`% sampleDists <- dist(t(assay(rld)))`
+
+`% library("RColorBrewer")`
+
+`% sampleDistMatrix <- as.matrix(sampleDists)`
+
+`% rownames(sampleDistMatrix) <- paste(vsd$condition, vsd$type, sep="-")`
+
+`% colnames(sampleDistMatrix) <- NULL`
+
+`% colors <- colorRampPalette( rev(brewer.pal(9, "Blues")) )(255)`
+
+`% pheatmap(sampleDistMatrix,  clustering_distance_rows=sampleDists, clustering_distance_cols=sampleDists,  col=colors)`
+
+**Question: **
+* _What is the sample-to-sample distances of the example data? (inspect and produce the heatmap)_
+
+**2. Principal component plot of the samples**
+Related to the distance matrix is the PCA plot, which shows the samples in the 2D plane spanned by their first two principal components. This type of plot is useful for visualizing the overall effect of experimental covariates and batch effects.
+
+`% plotPCA(rld, intgroup=c("condition", "type"))`
+
+It is also possible to customize the PCA plot using the ggplot function.
+
+`% pcaData <- plotPCA(vsd, intgroup=c("condition", "type"), returnData=TRUE)`
+
+`% percentVar <- round(100 * attr(pcaData, "percentVar"))`
+
+`% ggplot(pcaData, aes(PC1, PC2, color=condition, shape=type)) +`
+  `geom_point(size=3) +`
+  `xlab(paste0("PC1: ",percentVar[1],"% variance")) +`
+  `ylab(paste0("PC2: ",percentVar[2],"% variance")) + `
+  coord_fixed()
+
+
+
