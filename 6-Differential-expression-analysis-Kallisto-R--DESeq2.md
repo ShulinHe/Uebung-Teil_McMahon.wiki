@@ -115,7 +115,7 @@ A use of the transformed data is sample clustering. Here, we apply the dist func
 
 `% pheatmap(sampleDistMatrix,  clustering_distance_rows=sampleDists, clustering_distance_cols=sampleDists,  col=colors)`
 
-**Question: **
+**Question:**
 * _What is the sample-to-sample distances of the example data? (inspect and produce the heatmap)_
 
 **2. Principal component plot of the samples**
@@ -123,21 +123,21 @@ A use of the transformed data is sample clustering. Here, we apply the dist func
 
 Related to the distance matrix is the PCA plot, which shows the samples in the 2D plane spanned by their first two principal components. This type of plot is useful for visualizing the overall effect of experimental covariates and batch effects.
 
-`% plotPCA(rld, intgroup=c("condition", "type"))`
+`% plotPCA(rld, intgroup=c("treatment"))`
 
 It is also possible to customize the PCA plot using the ggplot function.
 
-`% pcaData <- plotPCA(vsd, intgroup=c("condition", "type"), returnData=TRUE)`
+`% pcaData <- plotPCA(rld, returnData=TRUE)`
 
 `% percentVar <- round(100 * attr(pcaData, "percentVar"))`
 
-`% ggplot(pcaData, aes(PC1, PC2, color=condition, shape=type)) +`
+`% ggplot(pcaData, aes(PC1, PC2, shape=treatment)) +`
   `geom_point(size=3) +`
   `xlab(paste0("PC1: ",percentVar[1],"% variance")) +`
   `ylab(paste0("PC2: ",percentVar[2],"% variance")) + `
   coord_fixed()
 
-**Exercise: **
+**Exercise:**
 
 * _Produce the PCA plot for your example data_
 
@@ -170,7 +170,7 @@ It is more useful visualize the MA-plot for the shrunken log2 fold changes, whic
 
 It can also be useful to examine the counts of reads for a single gene across the groups. A simple function for making this plot is plotCounts, which normalizes counts by sequencing depth and adds a pseudocount of 1/2 to allow for log scale plotting. The counts are grouped by the variables in intgroup, where more than one variable can be specified. Here we specify the gene which had the smallest p value from the results table created above. You can select the gene to plot by rowname or by numeric index.
 
-`% plotCounts(dds, gene=which.min(res$padj), intgroup="condition")`
+`% plotCounts(dds, gene=which.min(res$padj), intgroup="treatment")`
 
 **Exercise:** 
 
