@@ -189,17 +189,17 @@ The short version of the results you can retrieve from “short.summary.txt”:
 
 \# BUSCO was run in mode: transcriptom
 
-C:80.0%[S:80.0%,D:0.0%],F:0.0%,M:20.0%,n:10
+   C:80.0%[S:80.0%,D:0.0%],F:0.0%,M:20.0%,n:10
 
-8 Complete BUSCOs (C)
+   8 Complete BUSCOs (C)
 
-8 Complete and single-copy BUSCOs (S)
+   8 Complete and single-copy BUSCOs (S)
 
-0 Complete and duplicated BUSCOs (D)
+   0 Complete and duplicated BUSCOs (D)
 
-0 Fragmented BUSCOs (F)
+   0 Fragmented BUSCOs (F)
 
-2 Missing BUSCOs (M)
+   2 Missing BUSCOs (M)
 
 10 Total BUSCO groups searched
 
