@@ -4,7 +4,7 @@ There are now several methods available for estimating transcript abundance in a
 
 In Trinity, it provides direct support for running the alignment-based quantification methods RSEM and eXpress, as well as the ultra-fast alignment-free method kallisto and 'wicked-fast' salmon.
 
-The Trinity software does not come pre-packaged with any of these software tools, so be sure to download and install any that you wish to use. The tools should be available via your PATH setting (so, typing 'which kallisto' or 'which express' on the linux command line returns the path to where the tool is installed on your system).
+The Trinity software **DOES NOT **come pre-packaged with any of these software tools, so be sure to download and install any that you wish to use. The tools should be available via your PATH setting (so, typing 'which kallisto' or 'which express' on the linux command line returns the path to where the tool is installed on your system).
 
 ### Estimating Transcript Abundance
 Any of the abundance estimation methods will provide transcript-level estimates of the count of RNA-Seq fragments that were derived from each transcript, in addition to a normalized measure of transcript expression that takes into account the transcript length, the number of reads mapped to the transcript, and the the total number of reads that mapped to any transcript. Normalized expression metrics may be reported as 'fragments per kilobase transcript length per million fragments mapped' (FPKM) or 'transcripts per million transcripts' (TPM). The TPM metric is generally preferred to FPKM, given the property that all values will always sum up to 1 million (FPKM values will tend to not sum up to the same value across samples). 
@@ -15,9 +15,9 @@ Any of the abundance estimation methods will provide transcript-level estimates 
 
 `% $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts Trinity.fasta --est_method kallisto --trinity_mode --prep_reference --output_dir ./`
 
-**3. align library**
+**3. align each library**
 
-`% $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts Trinity.fasta --seqType fq --left fastq.gz --right fastq.gz --est_method kallisto --trinity_mode --output_dir A`
+`% $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts Trinity.fasta --seqType fq --left $fastq_file --right $fastq_file --est_method kallisto --trinity_mode --output_dir $NAME_OF_OUTPUT_DIR`
 
 The format of the output is short, providing the key essential metrics:
 
@@ -25,7 +25,7 @@ The format of the output is short, providing the key essential metrics:
 
 >TRINITY_DN10_c0_g1_i1	334	100.489	          13	         4186.62
 
-**4. switch the columns and add a header to generate tx2gene file**
+**4. switch the columns and add a header to generate tx2gene file for following analysis**
 
 `% awk '{ print  " " }' Trinity.fasta.gene_trans_map | sed '1 i\TXNAME\tGENEID' | sed 's/ /\t/g' > tx2gene.tsv`
 ### Build Transcript and Gene Expression Matrices
@@ -51,7 +51,7 @@ From here,  we will start to analysis by using R
 
 `% dir <- "./"`
 
-`% run <- c("cm_c_1", "cm_c_2", "cm_t_1", "cm_t_2")`
+`% run <- c("$folder_contain_output", "$folder_contain_output", "$folder_contain_output")`
 
 `% files <- file.path(dir, run, "abundance.tsv")`
 
@@ -59,7 +59,7 @@ From here,  we will start to analysis by using R
 
 `% all(file.exists(files))`
 
-`% tx2gene <- read_tsv("cm_tx2gene.tsv")`
+`% tx2gene <- read_tsv("tx2gene.tsv")`
 
 `% txi <- tximport(files, type = "kallisto", tx2gene = tx2gene, reader = read_tsv)`
 
@@ -78,24 +78,23 @@ this derives the sample names from the count dataframe - safer than doing it man
 
 `% colnames(sampleTable) <- "library"`
 
-`% sampleTable <- separate(sampleTable, library, into = c("species", "treatment"), sep = "_", remove = FALSE, extra 
+`% sampleTable <- separate(sampleTable, library, into = c("treatment","replicate"), sep = "_", remove = FALSE, extra 
 = "drop")`
-
-`% sampleTable$treatment <- gsub("^c$", "control", sampleTable$treatment)`
-
-`% sampleTable$treatment <- gsub("^t$", "treatment", sampleTable$treatment)`
 
 `% rownames(sampleTable) <- sampleTable$library`
 
 drop variables that won't be fitted
 
-`% sampleTable <- dplyr::select(sampleTable, -library, -species)`
+`% sampleTable <- dplyr::select(sampleTable, -library, -replicate)`
+
 ###  Data transformations and visualization
 Count data transformations
 
 `% rld <- rlog(dds, blind=FALSE)`
 
 `% head(assay(rld), 3)`
+
+More info about data transformation can be found [here](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html#data-transformations-and-visualization).
 ### Data quality assessment by sample clustering and visualization
 
 **1. Heatmap of the sample-to-sample distances**
