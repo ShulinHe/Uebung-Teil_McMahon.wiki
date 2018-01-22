@@ -103,7 +103,7 @@ The quality scores should stay high along the length of the read since they are 
 **Questions:**
 * _How many total reads in each library?_
 * _What is the average quality per read (approximately for each library)?_
-* _Why do the start of the reads have a distinct nucleotide pattern? _
+* _Why do the start of the reads have a distinct nucleotide pattern?_
 * _What explains the unequal proportions of G/C/A/T across reads?_
 * _What technical or biological reasons might explain the overrepresentation of duplicate sequences in any given library?_
 
@@ -135,14 +135,14 @@ When Trinity completes (this will take a few minutes), it will create a 'Trinity
 
 The FASTA sequence header for each of the transcripts contains the identifier for the transcript (eg. 'TRINITY_DN506_c0_g1_i1'), the length of the transcript, and then some information about how the path was reconstructed by the software by traversing nodes within the graph.
 
->TRINITY_DN506_c0_g1_i1 len=171 path=[149:0-170] [-1, 149, -2]
+\>TRINITY_DN506_c0_g1_i1 len=171 path=[149:0-170] [-1, 149, -2]
 
 TGAGTATGGTTTTGCCGGTTTGGCTGTTGGTGCAGCTTTGAAGGGCCTAAAGCCAATTGT
 TGAATTCATGTCATTCAACTTCTCCATGCAAGCCATTGACCATGTCGTTAACTCGGCAGC
 AAAGACACATTATATGTCTGGTGGTACCCAAAAATGTCAAATCGTGTTCAG
 
 
->TRINITY_DN512_c0_g1_i1 len=168 path=[291:0-167] [-1, 291, -2]
+\>TRINITY_DN512_c0_g1_i1 len=168 path=[291:0-167] [-1, 291, -2]
 
 ATATCAGCATTAGACAAAAGATTGTAAAGGATGGCATTAGGTGGTCGAAGTTTCAGGTCT
 
@@ -150,6 +150,62 @@ It is often the case that multiple isoforms will be reconstructed for the same '
 
 **Question:**
 * _After trimming and normalization, how many reads have been used in the final assembly (in percent)?_
+
 **Exercise:**
-* _Print a summary of the major headline statistics for your assembly _
+* _Print a summary of the major headline statistics for your assembly_
+
+# 4. Evaluating the quality of the assembly
+There are several ways to quantitatively as well as qualitatively assess the overall quality of the assembly. Many of these are outlined on the [Trinity wiki](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Transcriptome-Assembly-Quality-Assessment).
+
+## a. Assembly Statistics that are NOT very useful
+You can count the number of assembled transcripts by using 'grep' to retrieve only the FASTA header lines and piping that output into 'wc' (word count utility) with the '-l' parameter to just count the number of lines.
+
+`% grep '>' trinity_out_dir/Trinity.fasta | wc -l`
+
+It's useful to know how many transcript contigs were assembled, but it's not very informative. The deeper you sequence, the more transcript contigs you will be able to reconstruct. It's not unusual to assemble over a million transcript contigs with very deep data sets and complex transcriptomes, but as you 'll see below, a fraction of the transcripts generally best represent the input RNA-Seq reads.
+
+**Question:**
+* _How many total isoforms are represented in the assembly fasta files?_
+* _How many “genes” are represented in the assembly fasta files?_
+
+**Examine assembly stats**
+
+Capture some basic statistics about the Trinity assembly:
+
+`% $TRINITY_HOME/util/TrinityStats.pl trinity_out_dir/Trinity.fasta`
+
+which should generate data as follows. Note your numbers may vary slightly, as the assembly results are not deterministic.
+
+\################################
+
+\## Counts of transcripts, etc.
+
+\################################
+
+Total trinity 'genes':	683
+
+Total trinity transcripts:	687
+Percent GC: 44.39
+########################################
+Stats based on ALL transcript contigs:
+########################################
+Contig N10: 742
+Contig N20: 525
+Contig N30: 423
+Contig N40: 346
+Contig N50: 300
+Median contig length: 216
+Average contig: 279.85
+Total assembled bases: 192257
+#####################################################
+## Stats based on ONLY LONGEST ISOFORM per 'GENE':
+#####################################################
+Contig N10: 728
+Contig N20: 524
+Contig N30: 420
+Contig N40: 343
+Contig N50: 296
+Median contig length: 215
+Average contig: 278.14
+Total assembled bases: 189969
 
