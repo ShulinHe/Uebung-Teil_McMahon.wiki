@@ -45,7 +45,7 @@ It is often the case that multiple isoforms will be reconstructed for the same '
 # 4. Evaluating the quality of the assembly
 There are several ways to quantitatively as well as qualitatively assess the overall quality of the assembly. Many of these are outlined on the [Trinity wiki](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Transcriptome-Assembly-Quality-Assessment).
 
-## a. Assembly Statistics that are NOT very useful
+## a. Assembly Statistics
 You can count the number of assembled transcripts by using 'grep' to retrieve only the FASTA header lines and piping that output into 'wc' (word count utility) with the '-l' parameter to just count the number of lines.
 
 `% grep '>' trinity_out_dir/Trinity.fasta | wc -l`
@@ -56,7 +56,7 @@ It's useful to know how many transcript contigs were assembled, but it's not ver
 * _How many total isoforms are represented in the assembly fasta files?_
 * _How many “genes” are represented in the assembly fasta files?_
 
-**Examine assembly stats**
+### ****Examine assembly stats****
 
 Capture some basic statistics about the Trinity assembly:
 
