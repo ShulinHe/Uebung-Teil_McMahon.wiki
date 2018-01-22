@@ -398,3 +398,70 @@ Using our predicted protein sequences, let's also run a HMMER search against the
 
 Note, hmmscan might take a few minutes to run.
 
+### Computational prediction of sequence features
+The signalP and tmhmm software tools are very useful for predicting signal peptides (secretion signals) and transmembrane domains, respectively. Here we just run tmhmm.
+
+Running tmHMM to predict transmembrane regions:
+
+`% tmhmm --short < transdecoder.pep > tmhmm.out`
+
+## b. Preparing and Generating a Trinotate Annotation Report
+Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several hundred MB). Below, we'll populate this database with all of our bioinformatics computes and our expression data.
+
+### Preparing Trinotate (loading the database)
+Copy the provided Trinotate.sqlite boilerplate database into your Trinotate working directory.
+
+Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
+
+`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init -- gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map \`
+`--transcript_fasta ../trinity_out_dir/Trinity.fasta --transdecoder_pep Trinity.fasta.transdecoder.pep`
+
+Load in the various outputs generated earlier:
+
+`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_swissprot_blastx swissprot.blastx.outfmt6`
+
+`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_swissprot_blastp swissprot.blastp.outfmt6`
+
+`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_pfam TrinotatePFAM.out`
+
+`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_signalp signalp.out`
+
+### Generate the Trinotate Annotation Report
+
+`% $TRINOTATE_HOME/Trinotate Trinotate.sqlite report > Trinotate.xls`
+
+The above file can be very large. It's often useful to load it into a spreadsheet software tools such as MS-Excel. If you have a transcript identifier of interest, you can always just 'grep' to pull out the annotation for that transcript from this report.
+
+**Questions:**
+* _How many transcripts could be annotated by blastx? by blastp? by hmmsearch? and by tmhmm?_
+* _How many transcripts could be annotated by at least one of the searching methods?_
+# 6. Differential expression with kallisto/R/DESeq2 
+## a. Trinity Transcript Quantification (https://github.com/trinityrnaseq/trinityrnaseq/wiki/Trinity-Transcript-Quantification
+There are now several methods available for estimating transcript abundance in a genome-free manner, and these include alignment-based methods (aligning reads to the transcript assembly) and alignment-free methods (typically examining k-mer abundances in the reads and in the resulting assemblies).
+
+In Trinity, it provides direct support for running the alignment-based quantification methods RSEM and eXpress, as well as the ultra-fast alignment-free method kallisto and 'wicked-fast' salmon.
+
+The Trinity software does not come pre-packaged with any of these software tools, so be sure to download and install any that you wish to use. The tools should be available via your PATH setting (so, typing 'which kallisto' or 'which express' on the linux command line returns the path to where the tool is installed on your system).
+
+### Estimating Transcript Abundance
+Any of the abundance estimation methods will provide transcript-level estimates of the count of RNA-Seq fragments that were derived from each transcript, in addition to a normalized measure of transcript expression that takes into account the transcript length, the number of reads mapped to the transcript, and the the total number of reads that mapped to any transcript. Normalized expression metrics may be reported as 'fragments per kilobase transcript length per million fragments mapped' (FPKM) or 'transcripts per million transcripts' (TPM). The TPM metric is generally preferred to FPKM, given the property that all values will always sum up to 1 million (FPKM values will tend to not sum up to the same value across samples). 
+
+**kallisto install(https://pachterlab.github.io/kallisto/source )**
+
+**prep reference**
+
+`% $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts Trinity.fasta --est_method kallisto --trinity_mode --prep_reference --output_dir ./`
+
+**align library**
+
+`% $TRINITY_HOME/util/align_and_estimate_abundance.pl --transcripts Trinity.fasta --seqType fq --left fastq.gz --right fastq.gz --est_method kallisto --trinity_mode --output_dir A`
+
+The format of the output is short, providing the key essential metrics:
+
+>**target_id	      length   eff_length	est_counts	   tpm**
+
+>TRINITY_DN10_c0_g1_i1	334	100.489	          13	         4186.62
+
+**switch the columns and add a header to generate tx2gene file**
+
+`% awk '{ print  " " }' Trinity.fasta.gene_trans_map | sed '1 i\TXNAME\tGENEID' | sed 's/ /\t/g' > tx2gene.tsv`
