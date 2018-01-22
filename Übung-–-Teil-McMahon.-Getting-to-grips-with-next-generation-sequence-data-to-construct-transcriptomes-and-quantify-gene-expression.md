@@ -100,11 +100,12 @@ To inspect the quality of the reads, run fastqc on all of the libraries
 The quality scores should stay high along the length of the read since they are relatively short. Many of the metrics will be pretty meaningless for RNAseq data. The overrepresented sequences should be mostly mitochondrial.
 
 **Questions:**
-* How many total reads in each library?
-* What is the average quality per read (approximately for each library)?
-* Why do the start of the reads have a distinct nucleotide pattern? 
-* What explains the unequal proportions of G/C/A/T across reads?
-* What technical or biological reasons might explain the overrepresentation of duplicate sequences in any given library?
+_* How many total reads in each library?_
+_* What is the average quality per read (approximately for each library)?_
+_* Why do the start of the reads have a distinct nucleotide pattern? _
+_* What explains the unequal proportions of G/C/A/T across reads?_
+_* What technical or biological reasons might explain the overrepresentation of duplicate sequences in any given library?_
+
 **Exercise:**
-* Print representative FastQC summary plots for one of your libraries.
+_* Print representative FastQC summary plots for one of your libraries._
 
