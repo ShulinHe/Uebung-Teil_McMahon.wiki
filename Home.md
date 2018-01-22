@@ -6,7 +6,7 @@ Getting to grips with next generation sequence data to construct transcriptomes 
 
 **•	Dependencies**
 
-**•	Fastq file intro & Quality Control**
+**•	Quality Control**
 
 **•	De novo assembly with Trinity**
 
