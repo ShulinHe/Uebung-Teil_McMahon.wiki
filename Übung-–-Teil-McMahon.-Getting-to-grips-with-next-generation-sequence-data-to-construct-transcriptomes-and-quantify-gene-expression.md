@@ -571,5 +571,54 @@ It is also possible to customize the PCA plot using the ggplot function.
   `ylab(paste0("PC2: ",percentVar[2],"% variance")) + `
   coord_fixed()
 
+**Exercise: **
+
+* _Produce the PCA plot for your example data_
+
+### Differential expression analysis
+The standard differential expression analysis steps are wrapped into a single function, DESeq. The estimation steps performed by this function are described [here](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html#theory), in the manual page for ?DESeq and in the Methods section of the DESeq2 publication (Love, Huber, and Anders 2014).
+
+Results tables are generated using the function results, which extracts a results table with log2 fold changes, p values and adjusted p values. With no additional arguments to results, the log2 fold change and Wald test p value will be for the last variable in the design formula, and if this is a factor, the comparison will be the last level of this variable over the first level. However, the order of the variables of the design do not matter so long as the user specifies the comparison using the name or contrast arguments of results (described later and in ?results).
+
+`% dds <- DESeq(dds)`
+
+`% res <- results(dds)`
+
+### Exploring and exporting results
+
+**MA-plot**
+
+In DESeq2, the function plotMA shows the log2 fold changes attributable to a given variable over the mean of normalized counts for all the samples in the DESeqDataSet. Points will be colored red if the adjusted p value is less than 0.1. Points which fall out of the window are plotted as open triangles pointing either up or down.
+
+`% plotMA(res, ylim=c(-2,2))`
+
+It is more useful visualize the MA-plot for the shrunken log2 fold changes, which remove the noise associated with log2 fold changes from low count genes without requiring arbitrary filtering thresholds.
+
+`% plotMA(resLFC, ylim=c(-2,2))`
+
+**Exercise:**
+* _Produce the MA-plot for the example data._
 
 
+**Plot counts**
+
+It can also be useful to examine the counts of reads for a single gene across the groups. A simple function for making this plot is plotCounts, which normalizes counts by sequencing depth and adds a pseudocount of 1/2 to allow for log scale plotting. The counts are grouped by the variables in intgroup, where more than one variable can be specified. Here we specify the gene which had the smallest p value from the results table created above. You can select the gene to plot by rowname or by numeric index.
+
+`% plotCounts(dds, gene=which.min(res$padj), intgroup="condition")`
+
+**Exercise:** 
+
+* _Plot the 5 most significantly changed genes in your example data._
+
+**Write results out**
+
+`% ResSig<- subset(res, padj<0.05 & abs(log2FoldChange)>1)`
+
+`% ResUpRe<- subset(res, padj<0.05 & log2FoldChange>1)`
+
+`% ResDownRe<- subset(res, padj<0.05 & log2FoldChange<-1)`
+
+`% Write.csv(ResSig, “ResSig.csv”)`
+
+**Question:** 
+* _How many genes are upregulated and downregulated?_
