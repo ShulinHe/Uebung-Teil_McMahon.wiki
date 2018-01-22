@@ -2,6 +2,8 @@ Getting to grips with next generation sequence data to construct transcriptomes 
 
 # Contents
 
+**•	Background to data**
+
 **•	Dependencies**
 
 **•	Fastq file intro & Quality Control**
