@@ -7,4 +7,6 @@ The six libraries used in this tutorial are sourced from termites that have been
 
 The research question we want to know is whether being exposed to an immune-challenged nestmate can lead to indirect changes in gene expression in close-kin of social insect colonies.
 
-For each treatment (challenge/control) we have 3 libraries, representing **biological replicates**. Each library comes as a pair, representing **paired-end **libraries. These are the forward and reverse strands that are sequenced for each read, and MATCHEABLE across the library pairs.
+For each treatment (challenge/control) we have 3 libraries, representing **biological replicates**. Each library comes as a pair, representing **paired-end** libraries. These are the forward and reverse strands that are sequenced for each read, and MATCHEABLE across the library pairs.
+
+**Paired_end libraries**: Control_1_R1.fq(_left_), Control_1_R2.fq(_right_)
