@@ -87,6 +87,10 @@ drop variables that won't be fitted
 
 `% sampleTable <- dplyr::select(sampleTable, -library, -replicate)`
 
+`% library(DESeq2)`
+
+`% dds <- DESeqDataSetFromTximport(txi, sampleTable, ~ treatment)`
+
 ###  Data transformations and visualization
 Count data transformations
 
@@ -107,11 +111,12 @@ A use of the transformed data is sample clustering. Here, we apply the dist func
 
 `% sampleDistMatrix <- as.matrix(sampleDists)`
 
-`% rownames(sampleDistMatrix) <- paste(vsd$condition, vsd$type, sep="-")`
 
 `% colnames(sampleDistMatrix) <- NULL`
 
 `% colors <- colorRampPalette( rev(brewer.pal(9, "Blues")) )(255)`
+
+library(pheatmap)
 
 `% pheatmap(sampleDistMatrix,  clustering_distance_rows=sampleDists, clustering_distance_cols=sampleDists,  col=colors)`
 
@@ -127,7 +132,7 @@ Related to the distance matrix is the PCA plot, which shows the samples in the 2
 
 It is also possible to customize the PCA plot using the ggplot function.
 
-`% pcaData <- plotPCA(rld, returnData=TRUE)`
+`% pcaData <- plotPCA(rld, returnData=TRUE,intgroup="treatment")`
 
 `% percentVar <- round(100 * attr(pcaData, "percentVar"))`
 
@@ -159,6 +164,8 @@ In DESeq2, the function plotMA shows the log2 fold changes attributable to a giv
 `% plotMA(res, ylim=c(-2,2))`
 
 It is more useful visualize the MA-plot for the shrunken log2 fold changes, which remove the noise associated with log2 fold changes from low count genes without requiring arbitrary filtering thresholds.
+
+`% resLFC <- lfcShrink(dds, coef=2)`
 
 `% plotMA(resLFC, ylim=c(-2,2))`
 
