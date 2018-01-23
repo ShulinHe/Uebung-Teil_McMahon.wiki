@@ -13,9 +13,8 @@ The various options that are available for the Trimmomatic software are describe
 
 Since we are using only a small dataset for this course, the following assembly process only uses 4 GB of RAM (--max_memory 4G) and 4 cpus (--CPU 4). Automatic read-trimming (to remove adapters and so forth) is specified by trims (--trimmomatic). Read normalization (e.g. to remove read duplicates) can also be incorporated into the trinity command (--normalize_reads). Record all running messages in a log file (a VERY good idea) can also be specified (&> log00.txt). Since there are potentially a lot of reads, Trinity first normalizes each set of reads (if it instead normalized all at once it might run out of RAM) before finally combining the remainder and normalizing a final time (--normalize_by_read_set):
 
-`% $TRINITY_HOME/Trinity --seqType fq --max_memory 4G --left $file1_1,$file2_1 --right $file1_2,$file2_2 --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output trinity &> log00.txt`
+`% $TRINITY_HOME/Trinity --seqType fq --max_memory 4G --left $file1_1,$file2_1 --right $file1_2,$file2_2 --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output $trinity_output_folder &> log00.txt`
 
-`% $TRINITY_HOME/Trinity --seqType fq --max_memory 4G --left Control_1_R1.fq,Control_2_R1.fq,Control_3_R1.fq,Treated_1_R1.fq,Treated_2_R1.fq,Treated_3_R1.fq --right Control_1_R2.fq,Control_2_R2.fq,Control_3_R2.fq,Treated_1_R2.fq,Treated_2_R2.fq,Treated_3_R2.fq --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output trinity &>log00.txt`
 
 **Output of assembly fasta files:**
 
@@ -35,6 +34,10 @@ AAAGACACATTATATGTCTGGTGGTACCCAAAAATGTCAAATCGTGTTCAG
 ATATCAGCATTAGACAAAAGATTGTAAAGGATGGCATTAGGTGGTCGAAGTTTCAGGTCT
 
 It is often the case that multiple isoforms will be reconstructed for the same 'gene'. Here, the 'gene' identifier corresponds to the prefix of the transcript identifier, such as 'TRINITY_DN506_c0_g1', and the different isoforms for that 'gene' will contain different isoform numbers in the suffix of the identifier (eg. TRINITY_DN506_c0_g1_i1 and TRINITY_DN506_c0_g1_i2 would be two different isoform sequences reconstructed for the single gene TRINITY_DN506_c0_g1). It is useful to perform certain downstream analyses, such as differential expression, at both the 'gene' and at the 'isoform' level, as we'll do later below.
+
+To get more information about running process, it could be check by looking log00.txt file:
+
+`% less log00.txt`
 
 **Question:**
 * _After trimming and normalization, how many reads have been used in the final assembly (in percent)?_
