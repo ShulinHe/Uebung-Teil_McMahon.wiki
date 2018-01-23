@@ -67,7 +67,7 @@ Capture some basic statistics about the Trinity assembly:
 
 which should generate data as follows. Note your numbers may vary slightly, as the assembly results are not deterministic.
 
->\###############################
+\################################
 
 \## Counts of transcripts, etc.
 
@@ -147,7 +147,6 @@ Now, align the reads to the assembly:
 
 `%   bowtie2 --local --no-unal -x $Trinity_out_dir/Trinity.fasta -q -1 $left_fastq_files_seperated_by_comma -2 $right_fastq_files_seperated_by_comma   | samtools view -Sb - | samtools sort -o - - > bowtie2.bam`
 
-`bowtie2 --local --no-unal -x trinity/Trinity.fasta -q -1 Control_1_R1.fq,Control_2_R1.fq,Control_3_R1.fq,Treated_1_R1.fq,Treated_2_R1.fq,Treated_3_R1.fq -2 Control_1_R2.fq,Control_2_R2.fq,Control_3_R2.fq,Treated_1_R2.fq,Treated_2_R2.fq,Treated_3_R2.fq |samtools view -Sb |samtools sort -o -- >bowtie2.bam`
 
 Generally, in a high quality assembly, you would expect to see at least ~70% aligned and at least ~70% of the reads to exist as proper pairs. 
 
@@ -183,29 +182,31 @@ run BUSCO
 
 The short version of the results you can retrieve from “short.summary.txt”:
 
-\# BUSCO version is: 3.0.0
+\# BUSCO version is: 3.0.2 
 
-\#  The  lineage  dataset  is:  sample  dataset  BUSCO  2.0  (Creation  date: 07.10.2016, number of species: 23, number of BUSCOs: 10)
+\# The lineage dataset is: arthropoda_odb9 (Creation date: 2017-02-07, number of species: 60, number of BUSCOs: 1066)
 
-\# To reproduce this run: python scripts/run_BUSCO.py -i sample_data/target.fa -o TEST -l sample_data/example -m genome -c 1 -f
+\# To reproduce this run: python busco/scripts/run_BUSCO.py -i ./trinity/Trinity.fasta -o busco -l arthropoda_odb9/ -m transcriptome -c 1
 
-\# Summarized benchmarking in BUSCO notation for file sample_data/target.fa
+\#
 
-\# BUSCO was run in mode: transcriptom
+\# Summarized benchmarking in BUSCO notation for file ./trinity/Trinity.fasta
 
-   C:80.0%[S:80.0%,D:0.0%],F:0.0%,M:20.0%,n:10
+\# BUSCO was run in mode: transcriptome
 
-   8 Complete BUSCOs (C)
+        C:0.8%[S:0.7%,D:0.1%],F:1.0%,M:98.2%,n:1066
 
-   8 Complete and single-copy BUSCOs (S)
-
-   0 Complete and duplicated BUSCOs (D)
-
-   0 Fragmented BUSCOs (F)
-
-   2 Missing BUSCOs (M)
-
-10 Total BUSCO groups searched
+        8       Complete BUSCOs (C)
+ 
+        7       Complete and single-copy BUSCOs (S)
+ 
+        1       Complete and duplicated BUSCOs (D)
+ 
+        11      Fragmented BUSCOs (F)
+ 
+        1047    Missing BUSCOs (M)
+ 
+        1066    Total BUSCO groups searched
 
 **Questions:**
 * _What is the BUSCO result for your assembly?_
