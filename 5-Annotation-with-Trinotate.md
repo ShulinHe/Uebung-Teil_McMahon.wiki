@@ -11,15 +11,16 @@ TransDecoder is a tool built to identify likely coding regions within transcript
 Copy and Install transdecoder program.
 
 `% git clone https://github.com/TransDecoder/TransDecoder.git`
+
 `% make`
 
 Running TransDecoder is a two-step process. First run the TransDecoder step that identifies all long ORFs.
 
-`% $TRANSDECODER_HOME/TransDecoder.LongOrfs -t ../Trinity_out_dir/Trinity.fasta`
+`% $TRANSDECODER_HOME/TransDecoder.LongOrfs -t Trinity.fasta`
 
 Now, run the step that predicts which ORFs are likely to be coding.
 
-`% $TRANSDECODER_HOME/TransDecoder.Predict -t ../Trinity_out_dir/Trinity.fasta`
+`% $TRANSDECODER_HOME/TransDecoder.Predict -t Trinity.fasta`
 
 You'll now find a number of output files containing 'transdecoder' in their name:
 
