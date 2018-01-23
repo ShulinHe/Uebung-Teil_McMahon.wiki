@@ -4,12 +4,12 @@ There are now several methods available for estimating transcript abundance in a
 
 In Trinity, it provides direct support for running the alignment-based quantification methods RSEM and eXpress, as well as the ultra-fast alignment-free method kallisto and 'wicked-fast' salmon.
 
-The Trinity software **DOES NOT **come pre-packaged with any of these software tools, so be sure to download and install any that you wish to use. The tools should be available via your PATH setting (so, typing 'which kallisto' or 'which express' on the linux command line returns the path to where the tool is installed on your system).
+The Trinity software **DOES NOT** come pre-packaged with any of these software tools, so be sure to download and install any that you wish to use. The tools should be available via your PATH setting (so, typing 'which kallisto' or 'which express' on the linux command line returns the path to where the tool is installed on your system).
 
 ### Estimating Transcript Abundance
 Any of the abundance estimation methods will provide transcript-level estimates of the count of RNA-Seq fragments that were derived from each transcript, in addition to a normalized measure of transcript expression that takes into account the transcript length, the number of reads mapped to the transcript, and the the total number of reads that mapped to any transcript. Normalized expression metrics may be reported as 'fragments per kilobase transcript length per million fragments mapped' (FPKM) or 'transcripts per million transcripts' (TPM). The TPM metric is generally preferred to FPKM, given the property that all values will always sum up to 1 million (FPKM values will tend to not sum up to the same value across samples). 
 
-**1. kallisto install(https://pachterlab.github.io/kallisto/source )**
+**1. kallisto install(https://pachterlab.github.io/kallisto/download.html)**
 
 **2. prep reference**
 
@@ -35,11 +35,13 @@ Using the transcript and gene-level abundance estimates for each of your samples
 `--gene_trans_map Trinity.fasta.gene_trans_map     --out_prefix kallisto \`
 `--name_sample_by_basedir sampleA/abundance.tsv sampleB/abundance.tsv`
 
-**Optional: depending on matrices, a few quality check analysis could be performed with scripts bundled with trinity. [Here are more info](https://github.com/trinityrnaseq/trinityrnaseq/wiki/QC-Samples-and-Biological-Replicates).**
+**Optional: Based on matrices, a few quality check analysis could be performed with scripts bundled with trinity. [Here are more info](https://github.com/trinityrnaseq/trinityrnaseq/wiki/QC-Samples-and-Biological-Replicates).**
 
 ## b. Defferential expression analysis R/DESeq2 (https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html )
 From here,  we will start to analysis by using R
 ###  Read in data
+
+`% R`
 
 `% library(tximport)`
 
@@ -64,6 +66,7 @@ From here,  we will start to analysis by using R
 `% txi <- tximport(files, type = "kallisto", tx2gene = tx2gene, reader = read_tsv)`
 
 ### sample information and the design formula
+
 `% library(tidyr)`
 
 `% library(dplyr)`
@@ -92,6 +95,7 @@ drop variables that won't be fitted
 `% dds <- DESeqDataSetFromTximport(txi, sampleTable, ~ treatment)`
 
 ###  Data transformations and visualization
+
 Count data transformations
 
 `% rld <- rlog(dds, blind=FALSE)`
