@@ -37,8 +37,8 @@ Using the transcript and gene-level abundance estimates for each of your samples
 
 **Optional: Based on matrices, a few quality check analysis could be performed with scripts bundled with trinity. [Here are more info](https://github.com/trinityrnaseq/trinityrnaseq/wiki/QC-Samples-and-Biological-Replicates).**
 
-## b. Defferential expression analysis R/DESeq2 (https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html )
-From here,  we will start to analysis by using R
+## b. Differential expression analysis R/DESeq2 (https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html )
+Since the differential expression analysis is more meaningful by using whole dataset, from this part,  we will start to analysis by using the Differential_expression_data.zip files(contain abundance.tsv files and tx2gene file) and R program.
 ###  Read in data
 
 `% R`
