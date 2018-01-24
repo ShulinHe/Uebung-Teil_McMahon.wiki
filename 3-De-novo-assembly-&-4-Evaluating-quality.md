@@ -42,9 +42,6 @@ To get more information about running process, it could be check by looking log0
 **Question:**
 * _After trimming and normalization, how many reads have been used in the final assembly (in percent)?_
 
-**Exercise:**
-* _Print a summary of the major headline statistics for your assembly_
-
 # 4. Evaluating the quality of the assembly
 There are several ways to quantitatively as well as qualitatively assess the overall quality of the assembly. Many of these are outlined on the [Trinity wiki](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Transcriptome-Assembly-Quality-Assessment).
 
@@ -133,6 +130,9 @@ Most of this is not quantitatively useful, and the values are only reported for 
 * _How many total isoforms are represented in the assembly fasta files?_
 * _How many “genes” are represented in the assembly fasta files?_
 * _What is the average contig length and median contig length of your assembly? (Constructred from only the longest isoforms of each “gene”.)_
+
+**Exercise:**
+* _Print a summary of the major headline statistics for your assembly_
 
 ## b. Representation of reads
 A high quality transcriptome assembly is expected to have strong representation of the reads input to the assembler. By aligning the RNA-Seq reads back to the transcriptome assembly, we can quantify read representation. Use the Bowtie2 aligner to align the reads to the Trinity assembly, and in doing so, take notice of the read representation statistics reported by the bowtie2 aligner.
