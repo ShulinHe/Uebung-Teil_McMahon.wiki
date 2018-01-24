@@ -166,7 +166,7 @@ Retrieve BUSCO:
 
 install BUSCO:
 
-`% python setup.py install –user`
+`% python setup.py install -user`
 
 install dependents: NCBI BLAST +  HMMER (HMMER v3.1b2)+ search database(example data from termite, so we use arthropoda database [http://busco.ezlab.org/v2/datasets/arthropoda_odb9.tar.gz ])
 
@@ -176,7 +176,7 @@ edit configuration file:
 
 run BUSCO
 
-`% python /path/to/BUSCO_v1.22/BUSCO_v1.22.py -o busco -i Trinity.fasta -l\ /path/to/BUSCO_v1.22/arthropoda -m tran`
+`% python /path/to/busco/scripts/run_BUSCO.py -o busco -i Trinity.fasta -l\ /path/to/BUSCO_v1.22/arthropoda -m tran`
 
 The short version of the results you can retrieve from “short.summary.txt”:
 
