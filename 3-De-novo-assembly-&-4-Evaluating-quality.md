@@ -22,14 +22,14 @@ When Trinity completes (this will take a few minutes), it will create a 'Trinity
 
 The FASTA sequence header for each of the transcripts contains the identifier for the transcript (eg. 'TRINITY_DN506_c0_g1_i1'), the length of the transcript, and then some information about how the path was reconstructed by the software by traversing nodes within the graph.
 
-        \>TRINITY_DN506_c0_g1_i1 len=171 path=[149:0-170] [-1, 149, -2]
+        >TRINITY_DN506_c0_g1_i1 len=171 path=[149:0-170] [-1, 149, -2]
 
         TGAGTATGGTTTTGCCGGTTTGGCTGTTGGTGCAGCTTTGAAGGGCCTAAAGCCAATTGT
         TGAATTCATGTCATTCAACTTCTCCATGCAAGCCATTGACCATGTCGTTAACTCGGCAGC
         AAAGACACATTATATGTCTGGTGGTACCCAAAAATGTCAAATCGTGTTCAG
 
 
-        \>TRINITY_DN512_c0_g1_i1 len=168 path=[291:0-167] [-1, 291, -2]
+        >TRINITY_DN512_c0_g1_i1 len=168 path=[291:0-167] [-1, 291, -2]
 
         ATATCAGCATTAGACAAAAGATTGTAAAGGATGGCATTAGGTGGTCGAAGTTTCAGGTCT
 
@@ -67,11 +67,11 @@ Capture some basic statistics about the Trinity assembly:
 
 which should generate data as follows. Note your numbers may vary slightly, as the assembly results are not deterministic.
 
-        \################################
+        ################################
 
-        \## Counts of transcripts, etc.
+        ## Counts of transcripts, etc.
 
-        \################################
+        ################################
 
         Total trinity 'genes':	683
 
@@ -79,11 +79,11 @@ which should generate data as follows. Note your numbers may vary slightly, as t
 
         Percent GC: 44.39
 
-        \########################################
+        ########################################
 
         Stats based on ALL transcript contigs:
 
-        \########################################
+        ########################################
 
         Contig N10: 742
 
@@ -101,11 +101,11 @@ which should generate data as follows. Note your numbers may vary slightly, as t
 
         Total assembled bases: 192257
 
-        \#####################################################
+        #####################################################
 
-        \## Stats based on ONLY LONGEST ISOFORM per 'GENE':
+        ## Stats based on ONLY LONGEST ISOFORM per 'GENE':
 
-        \#####################################################
+        #####################################################
 
         Contig N10: 728
 
@@ -182,17 +182,17 @@ run BUSCO
 
 The short version of the results you can retrieve from “short.summary.txt”:
 
-        \# BUSCO version is: 3.0.2 
+        # BUSCO version is: 3.0.2 
 
-        \# The lineage dataset is: arthropoda_odb9 (Creation date: 2017-02-07, number of species: 60, number of BUSCOs: 1066)
+        # The lineage dataset is: arthropoda_odb9 (Creation date: 2017-02-07, number of species: 60, number of BUSCOs: 1066)
 
-        \# To reproduce this run: python busco/scripts/run_BUSCO.py -i ./trinity/Trinity.fasta -o busco -l arthropoda_odb9/ -m transcriptome -c 1
+        # To reproduce this run: python busco/scripts/run_BUSCO.py -i ./trinity/Trinity.fasta -o busco -l arthropoda_odb9/ -m transcriptome -c 1
 
-        \#
+        #
 
-        \# Summarized benchmarking in BUSCO notation for file ./trinity/Trinity.fasta
+        # Summarized benchmarking in BUSCO notation for file ./trinity/Trinity.fasta
 
-        \# BUSCO was run in mode: transcriptome
+        # BUSCO was run in mode: transcriptome
 
                 C:0.8%[S:0.7%,D:0.1%],F:1.0%,M:98.2%,n:1066
 
