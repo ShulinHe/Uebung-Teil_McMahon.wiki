@@ -21,9 +21,9 @@ Any of the abundance estimation methods will provide transcript-level estimates 
 
 The format of the output is short, providing the key essential metrics:
 
->**target_id	      length   eff_length	est_counts	   tpm**
+      **target_id	      length   eff_length	est_counts	   tpm**
 
->TRINITY_DN10_c0_g1_i1	334	100.489	          13	         4186.62
+      TRINITY_DN10_c0_g1_i1	334	100.489	          13	         4186.62
 
 **4. switch the columns and add a header to generate tx2gene file for following analysis**
 
