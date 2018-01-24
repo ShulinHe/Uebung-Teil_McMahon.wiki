@@ -46,11 +46,11 @@ Trinotate relies heavily on SwissProt and Pfam, and custom protein files are gen
 
 and once it completes, it will provide to you:
 
- Trinotate.sqlite
+         Trinotate.sqlite
  
- uniprot_sprot.pep
+         uniprot_sprot.pep
  
- Pfam-A.hmm.gz 
+         Pfam-A.hmm.gz 
 
 Prepare the protein database for blast searches by:
 
@@ -67,16 +67,16 @@ Blastx is a program that enables sequence searching against a vast database of p
 
 Let's run blastx again to capture likely homolog information, and we'll use our E-value threshold to 1e-3.
 
-`% blastx -db $unisprot.pep -query ../trinity_out_dir/Trinity.fasta -num_threads 2 – max_target_seqs 1 -outfmt 6 -evalue 1e-3  > swissprot.blastx.outfmt6`
+`% blastx -db $uni_sprot_contain_folder/unisprot.pep -query $trinity_out_dir/Trinity.fasta -num_threads 2 – max_target_seqs 1 -outfmt 6 -evalue 1e-3  > swissprot.blastx.outfmt6`
 
 next, let's look for sequence homologies by just searching our predicted protein sequences rather than using the entire transcript as a target:
 
-`% blastp -query Trinity.fasta.transdecoder.pep  -db ../data/uni_sprot.pep -num_threads 2 \`
+`% blastp -query Trinity.fasta.transdecoder.pep  -db $uni_sprot_contain_folder/uni_sprot.pep -num_threads 2 `
 `-max_target_seqs 1 -outfmt 6 -evalue 1e-3  > swissprot.blastp.outfmt6`
 
 Using our predicted protein sequences, let's also run a HMMER search against the Pfam database, and identify conserved domains that might be indicative or suggestive of function:
 
-`% hmmscan --cpu 2 --domtblout TrinotatePFAM.out  ../data/trinotate_data/Pfam-A.hmm Trinity.fasta.transdecoder.pep`
+`% hmmscan --cpu 2 --domtblout TrinotatePFAM.out  $Pfam_contain_folder/Pfam-A.hmm Trinity.fasta.transdecoder.pep`
 
 Note, hmmscan might take a few minutes to run.
 
@@ -95,7 +95,7 @@ Copy the provided Trinotate.sqlite boilerplate database into your Trinotate work
 
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
 
-`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init -- gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map \`
+`%  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init -- gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map `
 `--transcript_fasta ../Trinity_out_dir/Trinity.fasta --transdecoder_pep Trinity.fasta.transdecoder.pep`
 
 Load in the various outputs generated earlier:
