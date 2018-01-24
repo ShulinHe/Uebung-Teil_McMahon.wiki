@@ -55,10 +55,6 @@ You can count the number of assembled transcripts by using 'grep' to retrieve on
 
 It's useful to know how many transcript contigs were assembled, but it's not very informative. The deeper you sequence, the more transcript contigs you will be able to reconstruct. It's not unusual to assemble over a million transcript contigs with very deep data sets and complex transcriptomes, but as you 'll see below, a fraction of the transcripts generally best represent the input RNA-Seq reads.
 
-**Question:**
-* _How many total isoforms are represented in the assembly fasta files?_
-* _How many “genes” are represented in the assembly fasta files?_
-
 ### ****Examine assembly stats****
 
 Capture some basic statistics about the Trinity assembly:
@@ -134,6 +130,8 @@ Most of this is not quantitatively useful, and the values are only reported for 
 •Highly sensitive reconstruction of lowly expressed isoforms: If an assembler is able to reconstruct transcript contigs for those transcirpts that are very lowly expressed, these contigs will tend to be short and numerous, biasing the N50 value towards lower values. As one sequences deeper, there will be more evidence (reads) available to enable reconstruction of these short lowly expressed transcripts, and so deeper sequencing can also provide a downward skew of the N50 value.
 
 **Question:**
+* _How many total isoforms are represented in the assembly fasta files?_
+* _How many “genes” are represented in the assembly fasta files?_
 * _What is the average contig length and median contig length of your assembly? (Constructred from only the longest isoforms of each “gene”.)_
 
 ## b. Representation of reads
