@@ -13,7 +13,7 @@ The various options that are available for the Trimmomatic software are describe
 
 Since we are using only a small dataset for this course, the following assembly process only uses 4 GB of RAM (--max_memory 4G) and 4 cpus (--CPU 4). Automatic read-trimming (to remove adapters and so forth) is specified by trims (--trimmomatic). Read normalization (e.g. to remove read duplicates) can also be incorporated into the trinity command (--normalize_reads). Record all running messages in a log file (a VERY good idea) can also be specified (&> log00.txt). Since there are potentially a lot of reads, Trinity first normalizes each set of reads (if it instead normalized all at once it might run out of RAM) before finally combining the remainder and normalizing a final time (--normalize_by_read_set):
 
-`% $TRINITY_HOME/Trinity --seqType fq --max_memory 4G --left $file1_1,$file2_1 --right $file1_2,$file2_2 --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output $trinity_output_folder &> log00.txt`
+`% $TRINITY_HOME/Trinity --seqType fq --max_memory 4G --left $All_R1.fq_files_seperate_by_comma --right $All_R2.fq_files_seperate_by_comma --CPU 4 --trimmomatic --normalize_reads --normalize_by_read_set --output $trinity_output_folder &> log00.txt`
 
 
 **Output of assembly fasta files:**
