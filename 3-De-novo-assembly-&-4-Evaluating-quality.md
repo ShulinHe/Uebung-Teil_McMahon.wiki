@@ -22,16 +22,16 @@ When Trinity completes (this will take a few minutes), it will create a 'Trinity
 
 The FASTA sequence header for each of the transcripts contains the identifier for the transcript (eg. 'TRINITY_DN506_c0_g1_i1'), the length of the transcript, and then some information about how the path was reconstructed by the software by traversing nodes within the graph.
 
-\>TRINITY_DN506_c0_g1_i1 len=171 path=[149:0-170] [-1, 149, -2]
+        \>TRINITY_DN506_c0_g1_i1 len=171 path=[149:0-170] [-1, 149, -2]
 
-TGAGTATGGTTTTGCCGGTTTGGCTGTTGGTGCAGCTTTGAAGGGCCTAAAGCCAATTGT
-TGAATTCATGTCATTCAACTTCTCCATGCAAGCCATTGACCATGTCGTTAACTCGGCAGC
-AAAGACACATTATATGTCTGGTGGTACCCAAAAATGTCAAATCGTGTTCAG
+        TGAGTATGGTTTTGCCGGTTTGGCTGTTGGTGCAGCTTTGAAGGGCCTAAAGCCAATTGT
+        TGAATTCATGTCATTCAACTTCTCCATGCAAGCCATTGACCATGTCGTTAACTCGGCAGC
+        AAAGACACATTATATGTCTGGTGGTACCCAAAAATGTCAAATCGTGTTCAG
 
 
-\>TRINITY_DN512_c0_g1_i1 len=168 path=[291:0-167] [-1, 291, -2]
+        \>TRINITY_DN512_c0_g1_i1 len=168 path=[291:0-167] [-1, 291, -2]
 
-ATATCAGCATTAGACAAAAGATTGTAAAGGATGGCATTAGGTGGTCGAAGTTTCAGGTCT
+        ATATCAGCATTAGACAAAAGATTGTAAAGGATGGCATTAGGTGGTCGAAGTTTCAGGTCT
 
 It is often the case that multiple isoforms will be reconstructed for the same 'gene'. Here, the 'gene' identifier corresponds to the prefix of the transcript identifier, such as 'TRINITY_DN506_c0_g1', and the different isoforms for that 'gene' will contain different isoform numbers in the suffix of the identifier (eg. TRINITY_DN506_c0_g1_i1 and TRINITY_DN506_c0_g1_i2 would be two different isoform sequences reconstructed for the single gene TRINITY_DN506_c0_g1). It is useful to perform certain downstream analyses, such as differential expression, at both the 'gene' and at the 'isoform' level, as we'll do later below.
 
@@ -67,61 +67,61 @@ Capture some basic statistics about the Trinity assembly:
 
 which should generate data as follows. Note your numbers may vary slightly, as the assembly results are not deterministic.
 
-\################################
+        \################################
 
-\## Counts of transcripts, etc.
+        \## Counts of transcripts, etc.
 
-\################################
+        \################################
 
-Total trinity 'genes':	683
+        Total trinity 'genes':	683
 
-Total trinity transcripts:	687
+        Total trinity transcripts:	687
 
-Percent GC: 44.39
+        Percent GC: 44.39
 
-\########################################
+        \########################################
 
-Stats based on ALL transcript contigs:
+        Stats based on ALL transcript contigs:
 
-\########################################
+        \########################################
 
-Contig N10: 742
+        Contig N10: 742
 
-Contig N20: 525
+        Contig N20: 525
 
-Contig N30: 423
+        Contig N30: 423
 
-Contig N40: 346
+        Contig N40: 346
 
-Contig N50: 300
+        Contig N50: 300
 
-Median contig length: 216
+        Median contig length: 216
 
-Average contig: 279.85
+        Average contig: 279.85
 
-Total assembled bases: 192257
+        Total assembled bases: 192257
 
-\#####################################################
+        \#####################################################
 
-\## Stats based on ONLY LONGEST ISOFORM per 'GENE':
+        \## Stats based on ONLY LONGEST ISOFORM per 'GENE':
 
-\#####################################################
+        \#####################################################
 
-Contig N10: 728
+        Contig N10: 728
 
-Contig N20: 524
+        Contig N20: 524
 
-Contig N30: 420
+        Contig N30: 420
 
-Contig N40: 343
+        Contig N40: 343
 
-Contig N50: 296
+        Contig N50: 296
 
-Median contig length: 215
+        Median contig length: 215
 
-Average contig: 278.14
+        Average contig: 278.14
 
-Total assembled bases: 189969
+        Total assembled bases: 189969
 
 The total number of reconstructed transcripts should match up identically to what we counted earlier with our simple 'grep | wc' command. The total number of 'genes' is also reported - and simply involves counting up the number of unique transcript identifier prefixes (without the _i isoform numbers). When the 'gene' and 'transcript' identifiers differ, it's due to transcripts being reported as alternative isoforms for the same gene. In our tiny example data set, we reconstruct only a small number of alternative isoforms, though tackling an insect or mammal transcriptome would be expected to yield many alternative isoforms.
 
@@ -182,31 +182,31 @@ run BUSCO
 
 The short version of the results you can retrieve from “short.summary.txt”:
 
-\# BUSCO version is: 3.0.2 
+        \# BUSCO version is: 3.0.2 
 
-\# The lineage dataset is: arthropoda_odb9 (Creation date: 2017-02-07, number of species: 60, number of BUSCOs: 1066)
+        \# The lineage dataset is: arthropoda_odb9 (Creation date: 2017-02-07, number of species: 60, number of BUSCOs: 1066)
 
-\# To reproduce this run: python busco/scripts/run_BUSCO.py -i ./trinity/Trinity.fasta -o busco -l arthropoda_odb9/ -m transcriptome -c 1
+        \# To reproduce this run: python busco/scripts/run_BUSCO.py -i ./trinity/Trinity.fasta -o busco -l arthropoda_odb9/ -m transcriptome -c 1
 
-\#
+        \#
 
-\# Summarized benchmarking in BUSCO notation for file ./trinity/Trinity.fasta
+        \# Summarized benchmarking in BUSCO notation for file ./trinity/Trinity.fasta
 
-\# BUSCO was run in mode: transcriptome
+        \# BUSCO was run in mode: transcriptome
 
-        C:0.8%[S:0.7%,D:0.1%],F:1.0%,M:98.2%,n:1066
+                C:0.8%[S:0.7%,D:0.1%],F:1.0%,M:98.2%,n:1066
 
-        8       Complete BUSCOs (C)
+                8       Complete BUSCOs (C)
  
-        7       Complete and single-copy BUSCOs (S)
+                7       Complete and single-copy BUSCOs (S)
  
-        1       Complete and duplicated BUSCOs (D)
+                1       Complete and duplicated BUSCOs (D)
  
-        11      Fragmented BUSCOs (F)
+                11      Fragmented BUSCOs (F)
  
-        1047    Missing BUSCOs (M)
+                1047    Missing BUSCOs (M)
  
-        1066    Total BUSCO groups searched
+                1066    Total BUSCO groups searched
 
 **Questions:**
 * _What is the BUSCO result for your assembly?_
