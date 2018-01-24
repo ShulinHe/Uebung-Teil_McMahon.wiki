@@ -28,7 +28,7 @@ After dowloading the sequence libraries, inspect the structure of the sequencing
 
 `% head $fastq_file`
 
-      In this tutorial, two special characters: %: command line; $:file or folder name or special user define needed
+**In this tutorial, there are two special characters: %: command line; $:file or folder name or special user define needed**
 
 A raw illumina data file (fastq/fq) should look as follows:
 
